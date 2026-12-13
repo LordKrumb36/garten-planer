@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Rotkohl Amarant",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G207. Zügig wachsender, samenfester Rotkohl (Kultursaat-Züchtung) mit gut bereiftem Blatt, feinem Geschmack und guter Lagerfähigkeit bis Ende Dezember. Sonnig, tiefgründiger, nährstoffreicher Boden. Kulturschutznetz gegen Kohlweißling empfohlen. Anbaupause 3-4 Jahre.",
+    "calendar": {
+      "Feb": "V",
+      "Mär": "V",
+      "Apr": "V/P",
+      "Mai": "P",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Endivien",
+      "Erbsen",
+      "Kamille",
+      "Kartoffeln",
+      "Kopfsalat",
+      "Koriander",
+      "Kümmel",
+      "Lauch",
+      "Mangold",
+      "Pfefferminze",
+      "Rote Bete",
+      "Sellerie",
+      "Spinat",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Andere Kohlarten",
+      "Erdbeeren",
+      "Senf",
+      "Knoblauch",
+      "Zwiebeln"
+    ]
+  }
+]

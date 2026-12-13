@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Blumenkohl Daniel",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G700. Früher Blumenkohl mit sehr schneller Entwicklung und festen, reinweißen Köpfen; geeignet für Früh- und Herbstanbau. Sehr hoher Nährstoff- und gleichmäßiger Wasserbedarf. Gegen Vergilbung der Blume äußere Blätter leicht darüberknicken. Kulturschutznetz empfohlen.",
+    "calendar": {
+      "Feb": "V",
+      "Mär": "V/P",
+      "Apr": "V/P",
+      "Mai": "P",
+      "Jun": "V/E",
+      "Jul": "P/E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Endivien",
+      "Erbsen",
+      "Kamille",
+      "Kartoffeln",
+      "Kopfsalat",
+      "Koriander",
+      "Lauch",
+      "Mangold",
+      "Rote Bete",
+      "Sellerie",
+      "Spinat",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Andere Kohlarten",
+      "Erdbeeren",
+      "Senf",
+      "Knoblauch",
+      "Zwiebeln"
+    ]
+  }
+]

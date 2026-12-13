@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Bunte Bete (Mischung)",
+    "category": "Gemüse",
+    "nutrientConsumption": "Mittelzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G739. Farbenfrohe Mischung aus verschiedenen Bete-Typen (rot, gelb und geringelt wie Tondo di Chioggia). Direktsaat ab April (Saattiefe 2-3 cm). Da Saatknäuel mehrere Keimlinge bilden, nach dem Auflaufen auf ca. 8-10 cm in der Reihe vereinzeln. Sonnig bis halbschattig.",
+    "calendar": {
+      "Apr": "D",
+      "Mai": "D",
+      "Jun": "D",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Buschbohnen",
+      "Dill",
+      "Gurken",
+      "Knoblauch",
+      "Kohlarten",
+      "Kohlrabi",
+      "Koriander",
+      "Kümmel",
+      "Pflücksalat",
+      "Zucchini",
+      "Zwiebeln"
+    ],
+    "badNeighbors": [
+      "Kartoffeln",
+      "Lauch",
+      "Mais",
+      "Spinat"
+    ]
+  }
+]

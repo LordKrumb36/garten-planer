@@ -1,0 +1,25 @@
+[
+  {
+    "name": "Blumenmischung Florido",
+    "category": "Blumen",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. B648. Abwechslungsreiche, insektenfreundliche Nektar- und Blumenmischung für sonnige Standorte. Liefert über die gesamte Saison hinweg kontinuierlich Pollen und Nektar. Direktsaat breitwürfig ab April bis Juni, oberflächlich einharken und bis zur Keimung feucht halten.",
+    "calendar": {
+      "Apr": "D",
+      "Mai": "D",
+      "Jun": "D/E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Obstbäume",
+      "Beerensträucher",
+      "Gemüsebeete",
+      "Kräuter"
+    ],
+    "badNeighbors": []
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Feuerbohne Preisgewinner",
+    "category": "Gemüse",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G139B. Üppig rankende Prunkbohne mit leuchtend roten Blüten (auch für kühlere/raue Lagen geeignet) und 25-30 cm langen Hülsen. Jung als grüne Hülse, halbreif als Auskernbohne oder getrocknet nutzbar. Stabile Rankhilfe (2-3 m) nötig. Aussaat ab Mitte Mai, 3-4 cm tief.",
+    "calendar": {
+      "Mai": "D",
+      "Jun": "D",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Bohnenkraut",
+      "Gurken",
+      "Kohlarten",
+      "Kopfsalat",
+      "Mais",
+      "Rote Bete",
+      "Sellerie",
+      "Spinat",
+      "Zucchini"
+    ],
+    "badNeighbors": [
+      "Erbsen",
+      "Fenchel",
+      "Knoblauch",
+      "Lauch",
+      "Zwiebeln"
+    ]
+  }
+]

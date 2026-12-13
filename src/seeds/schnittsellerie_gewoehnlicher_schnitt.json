@@ -1,0 +1,33 @@
+[
+  {
+    "name": "Schnittsellerie Gewöhnlicher Schnitt",
+    "category": "Kräuter",
+    "nutrientConsumption": "Mittelzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G409. Würziger Schnittsellerie, dessen aromatische Blätter wie Petersilie fortlaufend geschnitten werden können. Lichtkeimer – Saatgut nur andrücken bzw. hauchdünn bedecken. Vorkultur ab Februar/März (nach Keimung nicht unter 15 °C stellen, beugt Schossen vor). Humoser, feuchter Boden.",
+    "calendar": {
+      "Feb": "V",
+      "Mär": "V",
+      "Apr": "P",
+      "Mai": "P",
+      "Jun": "E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Buschbohnen",
+      "Gurken",
+      "Kamille",
+      "Kohlarten",
+      "Lauch",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Kartoffeln",
+      "Kopfsalat",
+      "Mais"
+    ]
+  }
+]

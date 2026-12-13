@@ -1,0 +1,45 @@
+[
+  {
+    "name": "Grünkohl Red Russian Kale",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G743. Robuster, frostharter Blatt- bzw. Grünkohl mit dekorativen, tief gefiederten blaugrünen Blättern und violetten Stielen. Sehr zart – sowohl als junger Baby-Leaf-Salat als auch ausgewachsen über Herbst und Winter erntbar. Beim Pflücken das Herz schonen.",
+    "calendar": {
+      "Apr": "V",
+      "Mai": "V/D/P",
+      "Jun": "D/P",
+      "Jul": "D/P",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E",
+      "Nov": "E",
+      "Dez": "E",
+      "Jan": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Endivien",
+      "Erbsen",
+      "Kamille",
+      "Kartoffeln",
+      "Kopfsalat",
+      "Koriander",
+      "Kümmel",
+      "Lauch",
+      "Mangold",
+      "Rote Bete",
+      "Sellerie",
+      "Spinat",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Andere Kohlarten",
+      "Erdbeeren",
+      "Senf",
+      "Knoblauch",
+      "Zwiebeln"
+    ]
+  }
+]

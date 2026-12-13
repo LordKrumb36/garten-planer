@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Rotkohl Kalibos",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G847. Spitzkugeliger roter Spitzkohl mit leuchtend violetten, zarten Blättern und mildem, angenehm süßem Geschmack (ideal auch als Rohkostsalat). Kulturdauer ca. 105-120 Tage. Sonnig, nährstoff- und humusreicher Boden, gleichmäßig feucht halten. Schutznetz empfohlen.",
+    "calendar": {
+      "Mär": "V",
+      "Apr": "V/P",
+      "Mai": "P",
+      "Jun": "P",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Endivien",
+      "Erbsen",
+      "Kamille",
+      "Kartoffeln",
+      "Kopfsalat",
+      "Koriander",
+      "Kümmel",
+      "Lauch",
+      "Mangold",
+      "Rote Bete",
+      "Sellerie",
+      "Spinat",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Andere Kohlarten",
+      "Erdbeeren",
+      "Senf",
+      "Knoblauch",
+      "Zwiebeln"
+    ]
+  }
+]

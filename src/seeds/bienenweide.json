@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Bienenweide",
+    "category": "Blumen",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. B568. Einjährige Blühmischung (u. a. Phacelia, Buchweizen, Kornblume, Ringelblume, Borretsch, Dill), Wuchshöhe ca. 50-80 cm. Breitwürfige Direktsaat ab April bis Juni auf feinkrümeligen Boden, leicht einharken und feucht halten. Bietet reichlich Nektar und Pollen für Bienen und Hummeln.",
+    "calendar": {
+      "Apr": "D",
+      "Mai": "D",
+      "Jun": "D/E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Obstbäume",
+      "Beerensträucher",
+      "Zucchini",
+      "Gurken",
+      "Kürbis",
+      "Tomaten"
+    ],
+    "badNeighbors": []
+  }
+]

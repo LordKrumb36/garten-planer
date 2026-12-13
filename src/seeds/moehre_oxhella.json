@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Möhre Oxhella",
+    "category": "Gemüse",
+    "nutrientConsumption": "Mittelzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G288. Aromatische Demeter-Züchtung (Kultursaat) mit kompakter, konischer Wurzel (ca. 12 cm) und gesundem Laub. Durch die gedrungene Form ideal auch für schwerere oder flachgründige Böden. Direktsaat 1-2 cm tief, während der Keimung konstant feucht halten. Gute Lagereignung.",
+    "calendar": {
+      "Mär": "D",
+      "Apr": "D",
+      "Mai": "D",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Dill",
+      "Erbsen",
+      "Knoblauch",
+      "Lauch",
+      "Mangold",
+      "Radieschen",
+      "Rettich",
+      "Rosmarin",
+      "Salbei",
+      "Schnittlauch",
+      "Tomaten",
+      "Zwiebeln"
+    ],
+    "badNeighbors": [
+      "Sellerie",
+      "Petersilie",
+      "Pastinaken",
+      "Rote Bete"
+    ]
+  }
+]

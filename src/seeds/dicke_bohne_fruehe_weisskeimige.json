@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Dicke Bohne Frühe Weißkeimige",
+    "category": "Gemüse",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G142. Frühe, sehr robuste Ackerbohne mit dicken, ca. 18 cm langen Hülsen und großen weißen Kernen. Direktsaat zeitig ab Ende Februar/März (Saattiefe 5-8 cm), frostverträglich bis ca. -5 °C. Sonnig bis halbschattig, tiefgründiger, feuchter Boden.",
+    "calendar": {
+      "Feb": "D",
+      "Mär": "D",
+      "Apr": "D",
+      "Jun": "E",
+      "Jul": "E",
+      "Aug": "E"
+    },
+    "goodNeighbors": [
+      "Kartoffeln",
+      "Bohnenkraut",
+      "Erdbeeren",
+      "Gurken",
+      "Kohlarten",
+      "Kohlrabi",
+      "Kopfsalat",
+      "Pflücksalat",
+      "Rote Bete",
+      "Sellerie",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Erbsen",
+      "Fenchel",
+      "Knoblauch",
+      "Lauch",
+      "Zwiebeln"
+    ]
+  }
+]

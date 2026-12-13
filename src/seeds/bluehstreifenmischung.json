@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Blühstreifenmischung",
+    "category": "Blumen",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. D490. Schnellwachsende, einjährige Gründüngungs- und Blühstreifenmischung (u. a. Blaue Lupine, Buchweizen, Sonnenblumen, Phacelia, Kleearten, Malven). Durchwurzelt den Boden tiefgründig, fördert Bodenleben und Humusaufbau und dient zugleich als Insektenbuffet.",
+    "calendar": {
+      "Apr": "D",
+      "Mai": "D",
+      "Jun": "D/E",
+      "Jul": "D/E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Obstbäume",
+      "Beerensträucher",
+      "Kohlarten",
+      "Kartoffeln",
+      "Zucchini"
+    ],
+    "badNeighbors": []
+  }
+]

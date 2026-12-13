@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Pak Choi Yorokobi",
+    "category": "Gemüse",
+    "nutrientConsumption": "Mittelzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G771. Kompakter, niedrig wachsender Pak Choi mit breiten, zarten, hellen Blattrippen, dunkelgrünen Blättern und mild-süßem Aroma. Besonders für den Spätsommer- und Herbstanbau empfohlen (schossfest bei kürzer werdenden Tagen). Gleichmäßig feucht halten; Schutznetz gegen Erdflöhe hilfreich.",
+    "calendar": {
+      "Jun": "V",
+      "Jul": "V/D",
+      "Aug": "D/P",
+      "Sep": "E",
+      "Okt": "E",
+      "Nov": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Erbsen",
+      "Kopfsalat",
+      "Mangold",
+      "Rote Bete",
+      "Sellerie",
+      "Spinat",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Andere Kohlarten",
+      "Radieschen",
+      "Senf",
+      "Erdbeeren",
+      "Knoblauch",
+      "Zwiebeln"
+    ]
+  }
+]

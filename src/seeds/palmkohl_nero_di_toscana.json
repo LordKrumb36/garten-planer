@@ -1,0 +1,45 @@
+[
+  {
+    "name": "Grünkohl Nero di Toscana (Palmkohl)",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G653. Dekorativer italienischer Palmkohl (Schwarzkohl) mit dunklen, blaugrünen, blasigen Blättern und mild-aromatischem Geschmack. Pflanzabstand ca. 65x50 cm. Fortlaufende Blatternte von unten nach oben; verträgt leichte Fröste (bis ca. -8 °C).",
+    "calendar": {
+      "Mär": "V",
+      "Apr": "V",
+      "Mai": "D/P",
+      "Jun": "D/P",
+      "Jul": "D/P",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E",
+      "Nov": "E",
+      "Dez": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Endivien",
+      "Erbsen",
+      "Kamille",
+      "Kartoffeln",
+      "Kopfsalat",
+      "Koriander",
+      "Kümmel",
+      "Lauch",
+      "Mangold",
+      "Rote Bete",
+      "Sellerie",
+      "Spinat",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Andere Kohlarten",
+      "Erdbeeren",
+      "Senf",
+      "Knoblauch",
+      "Zwiebeln"
+    ]
+  }
+]

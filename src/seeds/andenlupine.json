@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Andenlupine",
+    "category": "Blumen",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. B634 (Lupinus mutabilis). Einjährige, imposante Sommerblume und Stickstoffsammler mit intensiv nach Jasmin duftenden, mehrfarbigen Blüten. Vorkultur ab April oder Direktsaat ab Mitte Mai nach den Eisheiligen an vollsonnigem Standort mit eher lockerem, kalkarmem Boden. Wertvolle Bienen- und Hummelweide.",
+    "calendar": {
+      "Apr": "V",
+      "Mai": "D/P",
+      "Jun": "E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E"
+    },
+    "goodNeighbors": [
+      "Sonnenblumen",
+      "Phazelie",
+      "Ringelblumen",
+      "Kornblumen",
+      "Ziergräser"
+    ],
+    "badNeighbors": [
+      "Erbsen",
+      "Bohnen"
+    ]
+  }
+]

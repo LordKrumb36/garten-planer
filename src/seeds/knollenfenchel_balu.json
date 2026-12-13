@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Knollenfenchel Balu",
+    "category": "Gemüse",
+    "nutrientConsumption": "Mittelzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G833 (KS-FEK-KB-Rom1). Biodynamische Züchtung für Früh-, Sommer- und Herbstanbau. Sonnig, humos und gleichmäßig feucht halten (beugt Schossen vor). Keimtemperatur 18-22 °C. Beim Pflanzen nicht zu tief setzen, damit sich die Knolle frei oberhalb des Bodens entwickeln kann.",
+    "calendar": {
+      "Feb": "V",
+      "Mär": "V/P",
+      "Apr": "V/P",
+      "Mai": "D/P",
+      "Jun": "D/P/E",
+      "Jul": "D/P/E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Endivien",
+      "Erbsen",
+      "Feldsalat",
+      "Gurken",
+      "Kopfsalat",
+      "Pflücksalat",
+      "Salbei",
+      "Chicorée",
+      "Radicchio"
+    ],
+    "badNeighbors": [
+      "Dill",
+      "Bohnen",
+      "Kümmel",
+      "Tomaten"
+    ]
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Salatgurke Tanja",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G174. Robuste, ertragreiche Freiland-Salatgurke mit schlanken, 20-25 cm langen, dunkelgrünen und bitterfreien Früchten. Vorkultur ab Mitte April bei 20-25 °C; Pflanzung nach den Eisheiligen an sonnigem, windgeschütztem Platz. Gleichmäßig warm gießen, nährstoffreicher Boden.",
+    "calendar": {
+      "Apr": "V",
+      "Mai": "V/P",
+      "Jun": "P",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Erbsen",
+      "Fenchel",
+      "Kohlarten",
+      "Kopfsalat",
+      "Koriander",
+      "Kümmel",
+      "Lauch",
+      "Mais",
+      "Rote Bete",
+      "Sellerie",
+      "Zwiebeln"
+    ],
+    "badNeighbors": [
+      "Radieschen",
+      "Tomaten"
+    ]
+  }
+]

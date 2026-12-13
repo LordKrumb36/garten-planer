@@ -1,0 +1,25 @@
+[
+  {
+    "name": "Schmetterlingsweide",
+    "category": "Blumen",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. B603. Wildblumenmischung speziell abgestimmt auf Nektar- und Raupenfutterpflanzen für Schmetterlinge und andere Bestäuber. Sonniger, eher magerer bis normaler Boden. Direktsaat im Frühjahr (April-Juni) oder Spätsommer; über den Winter stehen lassen für überwinternde Insekten.",
+    "calendar": {
+      "Apr": "D",
+      "Mai": "D",
+      "Jun": "D/E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Obstbäume",
+      "Beerensträucher",
+      "Kräuter",
+      "Bienenweide"
+    ],
+    "badNeighbors": []
+  }
+]

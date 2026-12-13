@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Porree Haldor",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G321. Frostharter, ertragreicher Winterporree mit langen weißen Schäften ohne Zwiebelbildung und stabilem, aufrechtem blaugrünem Laub. Tief pflanzen und im Sommer anhäufeln für lange weiße Schäfte. Kann auf dem Beet überwintern und bis ins Frühjahr geerntet werden.",
+    "calendar": {
+      "Mär": "V/E",
+      "Apr": "V",
+      "Mai": "V/P",
+      "Jun": "P",
+      "Jul": "P",
+      "Nov": "E",
+      "Dez": "E",
+      "Jan": "E",
+      "Feb": "E"
+    },
+    "goodNeighbors": [
+      "Endivien",
+      "Erdbeeren",
+      "Kamille",
+      "Kohlarten",
+      "Kohlrabi",
+      "Kopfsalat",
+      "Möhren",
+      "Schwarzwurzeln",
+      "Sellerie",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Bohnen",
+      "Erbsen",
+      "Rote Bete"
+    ]
+  }
+]

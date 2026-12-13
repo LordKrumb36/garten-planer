@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Buschbohne Brigit",
+    "category": "Gemüse",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Bingenheimer Saatgut",
+    "instructions": "Art.-Nr. G716. Standfeste, hochwachsende Filetbohne (Kultursaat-Züchtung) mit dunkelgrünen, geraden 12-15 cm Hülsen und aromatisch-süßem Geschmack. Direktsaat ab Mitte Mai nach den Eisheiligen (Bodentemperatur >10-12 °C, Saattiefe 2-3 cm). Sonnig, lockerer Boden, nicht frisch düngen.",
+    "calendar": {
+      "Mai": "D",
+      "Jun": "D",
+      "Jul": "D/E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Bohnenkraut",
+      "Erdbeeren",
+      "Gurken",
+      "Kartoffeln",
+      "Kohlarten",
+      "Kohlrabi",
+      "Kopfsalat",
+      "Pflücksalat",
+      "Rote Bete",
+      "Sellerie",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Erbsen",
+      "Fenchel",
+      "Knoblauch",
+      "Lauch",
+      "Zwiebeln"
+    ]
+  }
+]
