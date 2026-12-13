@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Kümmel",
+    "category": "Kräuter",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Saatgut / Freiland",
+    "instructions": "Zweijähriges Würzkraut. Sonnig, tiefgründiger, leicht kalkhaltiger Boden. Direktsaat im Frühjahr oder Spätsommer. Fördert Geschmack und Gesundheit von Kartoffeln und Kohlarten. Samenernte im zweiten Jahr ab Juli.",
+    "calendar": {
+      "Apr": "D",
+      "Mai": "D",
+      "Jun": "D/E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E"
+    },
+    "goodNeighbors": [
+      "Kartoffeln",
+      "Kohlarten",
+      "Gurken",
+      "Rote Bete",
+      "Erbsen"
+    ],
+    "badNeighbors": [
+      "Fenchel",
+      "Dill",
+      "Möhren"
+    ]
+  }
+]

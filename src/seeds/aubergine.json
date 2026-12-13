@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Aubergine",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Gewächshaus / Jungpflanze",
+    "instructions": "Extrem wärmebedürftig – am besten im Gewächshaus oder sonnigen Kübel. Voranzucht ab Februar/März bei ca. 25 °C, Pflanzung ab Ende Mai. Regelmäßig düngen und gießen; Früchte glänzend ernten, bevor die Schale matt wird.",
+    "calendar": {
+      "Feb": "V",
+      "Mär": "V",
+      "Apr": "V",
+      "Mai": "P",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Paprika",
+      "Tomaten",
+      "Buschbohnen",
+      "Spinat",
+      "Basilikum",
+      "Tagetes"
+    ],
+    "badNeighbors": [
+      "Kartoffeln",
+      "Fenchel",
+      "Erbsen"
+    ]
+  }
+]

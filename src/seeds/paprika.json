@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Paprika",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Gewächshaus / Jungpflanze",
+    "instructions": "Sehr wärmeliebend – ideal im Gewächshaus oder geschütztem Kübel. Frühe Voranzucht ab Februar bei 24-28 °C. Auspflanzen ab Mitte Mai. Erste Blüte (Königsblüte) ggf. ausbrechen für reicheren Fruchtansatz. Gleichmäßig feucht und nährstoffreich halten.",
+    "calendar": {
+      "Feb": "V",
+      "Mär": "V",
+      "Apr": "V",
+      "Mai": "P",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Tomaten",
+      "Basilikum",
+      "Aubergine",
+      "Möhren",
+      "Zwiebeln",
+      "Knoblauch",
+      "Kohlarten"
+    ],
+    "badNeighbors": [
+      "Fenchel",
+      "Erbsen",
+      "Kartoffeln",
+      "Rote Bete"
+    ]
+  }
+]

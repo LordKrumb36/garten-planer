@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Melone",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Jungpflanze / Freiland",
+    "instructions": "Sehr wärmebedürftig – vollsonniger, geschützter Standort oder Gewächshaus. Voranzucht ab Mitte April bei mind. 22 °C, Pflanzung Ende Mai. Nährstoffreicher Boden, gleichmäßig gießen, bei Fruchtreife Wassergaben reduzieren für süßes Aroma.",
+    "calendar": {
+      "Apr": "V",
+      "Mai": "P",
+      "Jun": "P",
+      "Aug": "E",
+      "Sep": "E"
+    },
+    "goodNeighbors": [
+      "Mais",
+      "Sonnenblumen",
+      "Bohnen",
+      "Radieschen",
+      "Spinat"
+    ],
+    "badNeighbors": [
+      "Kartoffeln",
+      "Gurken"
+    ]
+  }
+]

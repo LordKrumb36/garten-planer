@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Kartoffeln",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Pflanzkartoffeln",
+    "instructions": "Sonnig, lockerer, humoser Boden. Ab März hell und kühl vorkeimen, ab Mitte April ca. 10 cm tief legen. Bei ca. 15-20 cm Triebhöhe regelmäßig anhäufeln. Ernte, wenn das Laub gelb wird und abstirbt. Anbaupause 3-4 Jahre.",
+    "calendar": {
+      "Apr": "P",
+      "Mai": "P",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Dicke Bohnen",
+      "Kamille",
+      "Kapuzinerkresse",
+      "Kohlarten",
+      "Kohlrabi",
+      "Kümmel",
+      "Mais",
+      "Meerrettich",
+      "Pfefferminze",
+      "Spinat",
+      "Tagetes"
+    ],
+    "badNeighbors": [
+      "Erbsen",
+      "Kürbis",
+      "Rote Bete",
+      "Sellerie",
+      "Sonnenblumen",
+      "Tomaten",
+      "Zucchini",
+      "Aubergine"
+    ]
+  }
+]

@@ -131,7 +131,7 @@
   },
   {
     "name": "Artischocke 'Green Globe'",
-    "category": "Blumen",
+    "category": "Gemüse",
     "nutrientConsumption": "Starkzehrer",
     "calendar": {
       "Feb": "V",
@@ -406,7 +406,7 @@
       "Aug": "E",
       "Sep": "E"
     },
-    "instructions": "Braucht viel Wärme. Ernte, wenn Hülsen prall and hellgrün sind.",
+    "instructions": "Sehr wärmebedürftig. Robuste japanische Edamame-Sorte mit kompaktem Wuchs. Direktsaat erst bei gut erwärmtem Boden (ca. 20 °C) oder Voranzucht ab April. Ernte, wenn Hülsen prall und hellgrün sind.",
     "goodNeighbors": [
       "Bohnenkraut",
       "Erdbeeren",

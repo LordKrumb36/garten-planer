@@ -16,10 +16,12 @@ const seedFiles = import.meta.glob('./seeds/*.json', { eager: true });
 
 let loadedSeeds: SeedData[] = [];
 try {
-  loadedSeeds = Object.values(seedFiles).flatMap((module: any) => {
-    const data = module.default || module;
-    return Array.isArray(data) ? data : [data];
-  });
+  loadedSeeds = Object.values(seedFiles)
+    .flatMap((module: any) => {
+      const data = module.default || module;
+      return Array.isArray(data) ? data : [data];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 } catch (e) {
   console.error("Error loading seeds:", e);
 }

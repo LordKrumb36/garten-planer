@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Gurke",
+    "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Jungpflanze / Freiland",
+    "instructions": "Sonnig, warm und windgeschützt. Nährstoffreicher, lockerer Boden. Pflanzung ins Freiland erst nach den Eisheiligen (ab Mitte Mai). Gleichmäßig mit abgestandenem Wasser gießen, Blätter dabei trocken halten (beugt Mehltau vor).",
+    "calendar": {
+      "Apr": "V",
+      "Mai": "P",
+      "Jun": "P/E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E"
+    },
+    "goodNeighbors": [
+      "Bohnen",
+      "Dill",
+      "Erbsen",
+      "Fenchel",
+      "Kohlarten",
+      "Kopfsalat",
+      "Koriander",
+      "Kümmel",
+      "Lauch",
+      "Mais",
+      "Rote Bete",
+      "Sellerie",
+      "Zwiebeln",
+      "Sonnenblumen"
+    ],
+    "badNeighbors": [
+      "Radieschen",
+      "Tomaten",
+      "Zucchini"
+    ]
+  }
+]

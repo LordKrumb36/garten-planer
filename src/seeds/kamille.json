@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Kamille",
+    "category": "Kräuter",
+    "nutrientConsumption": "Schwachzehrer",
+    "origin": "Saatgut / Freiland",
+    "instructions": "Einjähriges Heilkraut und hervorragender Boden-Doktor in der Mischkultur. Lichtkeimer – Samen nur leicht andrücken. Sonnig, eher magerer bis normaler Boden. Blüht reich und sät sich oft selbst wieder aus.",
+    "calendar": {
+      "Mär": "D",
+      "Apr": "D",
+      "Mai": "D/E",
+      "Jun": "E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E"
+    },
+    "goodNeighbors": [
+      "Kohlarten",
+      "Kartoffeln",
+      "Lauch",
+      "Sellerie",
+      "Zwiebeln",
+      "Bohnen"
+    ],
+    "badNeighbors": [
+      "Pfefferminze"
+    ]
+  }
+]

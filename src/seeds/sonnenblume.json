@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Sonnenblume",
+    "category": "Blumen",
+    "nutrientConsumption": "Starkzehrer",
+    "origin": "Saatgut / Freiland",
+    "instructions": "Vollsonniger, windgeschützter Standort mit nährstoffreichem Boden. Direktsaat ab Ende April/Mai (2-3 cm tief) oder Voranzucht im April. Wertvolle Bienenweide und Vogelfutter im Herbst; ideal am Beetrand im Norden (kein Schattenwurf).",
+    "calendar": {
+      "Apr": "V/D",
+      "Mai": "D/P",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Gurken",
+      "Mais",
+      "Kürbis",
+      "Bohnen",
+      "Rote Bete"
+    ],
+    "badNeighbors": [
+      "Kartoffeln"
+    ]
+  }
+]

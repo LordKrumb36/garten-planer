@@ -2,10 +2,36 @@
   {
     "name": "Lauch",
     "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
     "origin": "Majunkte",
-    "instructions": "",
-    "calendar": {},
-    "goodNeighbors": [],
-    "badNeighbors": []
+    "instructions": "Sonnig bis halbschattig, tiefgründiger, humoser und nährstoffreicher Boden. Voranzucht ab Februar/März, tief in Rillen pflanzen und im Sommer anhäufeln für lange weiße Schäfte. Gleichmäßig feucht halten.",
+    "calendar": {
+      "Feb": "V",
+      "Mär": "V",
+      "Apr": "V/P",
+      "Mai": "P",
+      "Jun": "P",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E",
+      "Nov": "E"
+    },
+    "goodNeighbors": [
+      "Endivien",
+      "Erdbeeren",
+      "Kamille",
+      "Kohlarten",
+      "Kohlrabi",
+      "Kopfsalat",
+      "Möhren",
+      "Schwarzwurzeln",
+      "Sellerie",
+      "Tomaten"
+    ],
+    "badNeighbors": [
+      "Bohnen",
+      "Erbsen",
+      "Rote Bete"
+    ]
   }
 ]

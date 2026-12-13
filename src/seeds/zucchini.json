@@ -2,10 +2,30 @@
   {
     "name": "Zucchini",
     "category": "Gemüse",
+    "nutrientConsumption": "Starkzehrer",
     "origin": "Majunkte",
-    "instructions": "",
-    "calendar": {},
-    "goodNeighbors": [],
-    "badNeighbors": []
+    "instructions": "Vollsonnig, sehr nährstoffreicher und humoser Boden (Kompostgabe). Voranzucht ab Mitte April im Topf oder Direktsaat ab Mitte Mai. Viel Platz (ca. 1 m²) einplanen. Regelmäßig jung ernten (15-20 cm) fördert ständigen Fruchtansatz.",
+    "calendar": {
+      "Apr": "V",
+      "Mai": "D/P",
+      "Jun": "P/E",
+      "Jul": "E",
+      "Aug": "E",
+      "Sep": "E",
+      "Okt": "E"
+    },
+    "goodNeighbors": [
+      "Kapuzinerkresse",
+      "Mais",
+      "Rote Bete",
+      "Stangenbohnen",
+      "Zwiebeln",
+      "Erbsen"
+    ],
+    "badNeighbors": [
+      "Kartoffeln",
+      "Gurken",
+      "Kürbis"
+    ]
   }
 ]
