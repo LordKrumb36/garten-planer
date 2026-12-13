@@ -1,6 +1,9 @@
-# GartenPlaner: Architektur & Workflows (Stand: Juni 2026)
+# GartenPlaner: Architektur & Workflows (Stand: Dezember 2026)
 
 Dieses Dokument beschreibt die interne Dateistruktur, die System-Architektur sowie die Kern-Workflows der **GartenPlaner**-Webanwendung.
+
+- **Live-App (Vercel):** https://garten-planer-blond.vercel.app
+- **Repository:** https://github.com/LordKrumb36/garten-planer
 
 ---
 
@@ -11,25 +14,28 @@ Das Projekt basiert auf **React (TypeScript)**, gebündelt mit **Vite**, gestylt
 ```
 garten-planer/
 ├── public/
-│   ├── images/                        # Enthält alle extrahierten Gartenfotos (image1.jpg - image41.jpg)
+│   ├── images/                        # 54 optimierte WebP-Gartenfotos (image1.webp - image54.webp)
 │   ├── 2024_Aussaatkalender-Bingenheimer-Saatgut.pdf
 │   └── Mischkulturen.pdf
 ├── src/
-│   ├── seeds/                         # Einzelne JSON-Dateien pro Pflanzensorte
+│   ├── seeds/                         # JSON-Dateien für 77 gepflegte Pflanzensorten (inkl. Okt-2026-Bestellung)
 │   │   ├── initial_seeds.json
 │   │   ├── lauch.json
 │   │   ├── zucchini.json
 │   │   └── ...
-│   ├── App.css                        # Styling (Garten-Farbpalette, Timeline, Lightbox, Mobile-Layout)
-│   ├── App.tsx                        # Hauptkomponente (State-Management, UI-Rendering, Modals)
-│   ├── beds_data.json                 # Aktuelle 14-Beete-Konfiguration (inkl. Gewächshaus)
-│   ├── data.ts                        # Lädt dynamisch alle seeds/*.json-Dateien
-│   ├── documentation_data.json        # Chronologisches Tagebuch 2026 (Text + Fotos)
+│   ├── utils/
+│   │   └── companion.ts               # Pflanzenfamilien- & Synonym-basierte Mischkultur-Prüfung
+│   ├── App.css                        # Styling (Garten-Farbpalette, Filter, 3-Spalten-Spotlight, Timeline, Lightbox)
+│   ├── App.tsx                        # Hauptkomponente (State-Management, Filter, UI-Rendering, Modals)
+│   ├── beds_data.json                 # 14-Beete-Konfiguration (13 Freilandbeete + Gewächshaus)
+│   ├── data.ts                        # Lädt & sortiert dynamisch alle seeds/*.json-Dateien alphabetisch
+│   ├── documentation_data.json        # Chronologisches Tagebuch 2026 (23. Feb. - 18. Okt. 2026, 54 Fotos)
 │   └── main.tsx                       # React-Einstiegspunkt
 ├── index.html                         # HTML-Grundgerüst
 ├── package.json                       # npm-Abhängigkeiten & Build-Skripte
 ├── tsconfig.json                      # TypeScript-Konfiguration
-└── vite.config.ts                     # Vite-Konfiguration & Custom API-Server-Plugins
+├── vite.config.ts                     # Vite-Konfiguration & Custom API-Server-Plugins (nur Dev-Modus)
+└── watcher.js                         # Hintergrund-Watcher für fehlende Saatgut-Daten
 ```
 
 ---
@@ -38,43 +44,45 @@ garten-planer/
 
 ```mermaid
 graph TD
-    A["Gärtner im Browser-UI"] -->|Beete anlegen & sortieren| B["Beet-Planer & Mischkultur-Prüfung"]
-    A -->|Speichert Planung| C["Planung sichern (lokales JSON)"]
+    A["Gärtner im Browser-UI"] -->|Beete anlegen, benennen & sortieren| B["Beet-Planer & Familien-Mischkultur-Prüfung"]
+    A -->|Speichert lokal im Browser| C["localStorage + optional beds_data.json (Dev)"]
     C -->|Git Commit & Push| D["GitHub / Vercel Live Deployment"]
-    
-    E["Garten 2026.docx"] -->|Extraktion per Script| F["Foto-Tagebuch & Timeline"]
-    F -->|Anzeige im UI| A
-    
-    A -->|Fehlendes Saatgut anlegen| G["pending_research.log"]
-    G -->|Click Synchronisieren| H["Gemini Auto-Recherche (Web/PDF)"]
-    H -->|Aktualisiert seeds/*.json| A
+
+    E["Garten 2026.docx"] -->|Extraktion & WebP-Optimierung| F["Foto-Tagebuch & Timeline (54 Fotos)"]
+    F -->|Sortierung, Sprungleiste & Lightbox| A
+
+    A -->|Fehlendes Saatgut / neue Bestellung| G["src/seeds/*.json & pending_research.log"]
+    G -->|Recherche via Web & PDF| H["Saatgut-Datenbank (77 Sorten)"]
+    H -->|Kalender, Filter & 3-Spalten-Spotlight| A
 ```
 
-### A. Planungs- & Mischkultur-Workflow
+### A. Planungs-, Filter- & Mischkultur-Workflow
 * **Ziel:** Zusammenstellung von Beeten mit optimalen Pflanzenkombinationen zur Ertragssteigerung und Schädlingsabwehr.
-* **Logik:** In `App.tsx` wird für jede Reihe in einem Beet die Nachbarschaftsbeziehung zu den anderen Reihen berechnet. 
-  * `goodNeighbors` färben den Hintergrund grün ein.
-  * `badNeighbors` lösen eine rote Warnung aus.
+* **Mischkultur-Logik (`src/utils/companion.ts`):** Für jede Reihe in einem Beet werden alle Nachbarschaften über Pflanzenfamilien und Synonyme ausgewertet (z. B. `Kohlarten` ↔ Spitzkohl/Wirsing/Rotkohl/Brokkoli/Kohlrabi/Pak Choi, `Möhren` ↔ Karotten, `Lauch` ↔ Porree, `Bohnen` ↔ Busch-/Stangen-/Dicke-/Feuerbohne/Edamame).
+  * `goodNeighbors` färben den Hintergrund grün ein und listen alle guten Partner im Tooltip.
+  * `badNeighbors` lösen eine rote Warnung mit allen Konflikten (und ggf. guten Partnern) aus.
+* **Übersicht & Filter:**
+  * Das **Monats-Spotlight** zeigt 3 Karten (**Voranzucht**, **Aussaat/Pflanzung**, **Ernte**) mit Umschalter **„Nur meine Beete“**.
+  * Der **Anbaukalender** ist alphabetisch sortiert und filterbar nach **Kategorie** (`Gemüse`, `Kräuter`, `Salat`, `Blumen`), **Zehrer-Klasse** (`Stark-/Mittel-/Schwachzehrer`), Suche (Name/Herkunft) und **„In meinen Beeten“**.
+  * Beetnamen (inkl. **Gewächshaus**) sind direkt inline editierbar; ein Klick auf eine Beet-Reihe öffnet direkt das Pflanzen-Detail-Modal.
 
 ### B. Foto-Tagebuch- & Timeline-Workflow
-* **Ziel:** Visualisierung des Wachstumsfortschritts über die Saison 2026 hinweg.
-* **Logik:** Text und 41 Bilddateien wurden aus `Garten 2026.docx` extrahiert. Die Daten liegen in `src/documentation_data.json` und werden über einen vertikalen Timeline-Stream angezeigt. Ein Klick auf ein Foto öffnet ein Lightbox-Modal, das über Tastatur oder Klick (Pfeiltasten) ein Vor- und Zurückblättern ermöglicht.
+* **Ziel:** Visualisierung des Wachstumsfortschritts über die gesamte Saison 2026 hinweg (23. Februar – 18. Oktober 2026).
+* **Logik:** Text und 54 Bilddateien wurden aus `Garten 2026.docx` extrahiert, EXIF-korrigiert und als optimierte WebP-Dateien (`public/images/image1.webp` – `image54.webp`) gespeichert.
+* **Navigation:** Die Timeline bietet einen **Sortier-Umschalter** (*Neueste zuerst* / *Älteste zuerst*), eine **Datums-Sprungleiste** sowie ein **Lightbox-Modal** mit Klick- und Tastaturnavigation (`←`, `→`, `Esc`).
 
-### C. Cloud-Sicherungs- & Deployment-Workflow
-* **Ziel:** Speichern lokaler Änderungen der Beetplanung und Aktualisierung auf dem Vercel-Server.
+### C. Sicherungs- & Deployment-Workflow
+* **Ziel:** Zuverlässige lokale Persistenz im Browser und sauberes Deployment auf Vercel.
 * **Ablauf:**
-  1. Änderungen an Beeten im UI vornehmen (wird im `localStorage` gehalten).
-  2. Klick auf **Planung sichern** sendet eine POST-Anfrage an den lokalen API-Server, welcher `src/beds_data.json` überschreibt.
-  3. Den KI-Agenten im Chat anweisen: *"push"*.
-  4. Die aktualisierten Daten werden auf GitHub gepusht, was den automatischen Vercel-Build auslöst.
+  1. Änderungen an Beeten im UI werden direkt im `localStorage` (`garden-beds-v2`) gesichert und überstehen Seiten-Reloads; über **Zurücksetzen** lässt sich jederzeit der GitHub-Stand (`src/beds_data.json`) wiederherstellen.
+  2. Im lokalen Entwicklungsmodus (`npm run dev`) stehen zusätzlich **Planung sichern** (schreibt `src/beds_data.json`), **Synchronisieren** und **Asset wählen** zur Verfügung. Auf der Live-App (Vercel) werden diese Dev-only-Buttons automatisch ausgeblendet; neu angelegtes Saatgut wird online im `localStorage` (`garden-custom-seeds-v1`) gespeichert.
+  3. Nach lokalen Datei-Updates löst `git push` den automatischen Vercel-Build aus.
 
-### D. KI-Recherche- & Synchronisations-Workflow
-* **Ziel:** Automatisches Ausfüllen fehlender Pflanzdaten (Anbaukalender, Nachbarschaften).
+### D. KI-Recherche- & Saatgut-Workflow
+* **Ziel:** Pflege eines vollständigen, dublettenfreien Saatgut-Katalogs (inkl. direkter Übernahme neuer Bingenheimer-Bestellungen).
 * **Ablauf:**
-  1. Fehlende Daten werden im UI markiert.
-  2. Der Hintergrund-Watcher schreibt diese in `pending_research.log`.
-  3. Klick auf **Synchronisieren** signalisiert Gemini, das Web sowie lokale PDFs nach passenden Pflanzdaten zu durchsuchen.
-  4. Die gefundenen Parameter werden direkt in die jeweilige Pflanz-JSON in `src/seeds/` geschrieben.
+  1. Neue Bestellungen (z. B. `.eml` oder PDF) oder fehlende Daten (`pending_research.log`) werden recherchiert (Web + `gartentipp313.pdf` / Bingenheimer Aussaatkalender).
+  2. Jede Sorte wird mit `category`, `nutrientConsumption`, `origin`, `instructions`, `calendar` (`V`/`D`/`P`/`E`) sowie `goodNeighbors`/`badNeighbors` als JSON in `src/seeds/` abgelegt und automatisch von `src/data.ts` alphabetisch eingebunden.
 
 ---
 
@@ -82,7 +90,7 @@ graph TD
 
 | Befehl | Beschreibung |
 | :--- | :--- |
-| `npm run dev` | Startet den lokalen Vite-Entwicklungsserver unter `http://localhost:5173/`. |
-| `npm run build` | Kompiliert das Projekt in statische Dateien im Ordner `dist/`. |
+| `npm run dev` | Startet den lokalen Vite-Entwicklungsserver inkl. lokaler Speicher-API unter `http://localhost:5173/`. |
+| `npm run build` | Prüft TypeScript (`tsc`) und kompiliert das Projekt in statische Dateien im Ordner `dist/`. |
 | `node watcher.js` | Startet das Hintergrund-Monitoring für fehlende Saatgut-Daten. |
-| `git push` | Lädt den aktuellen Stand der Planung und des Tagebuchs auf GitHub hoch. |
+| `git push` | Lädt den aktuellen Stand der App, Saatgut-Daten, Planung und Fotos auf GitHub hoch (triggert Vercel-Deploy). |

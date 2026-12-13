@@ -1,29 +1,29 @@
-The Garten-Planer app is a specialized tool for managing garden beds and seed data, featuring a React-based frontend and an automated research workflow.
+The Garten-Planer app is a specialized tool for managing garden beds, seed data, and seasonal photo documentation, featuring a React/TypeScript frontend (Vite) deployed on Vercel (`https://garten-planer-blond.vercel.app`).
 
 ## Application Workflow
-1.  **Seed Management:** Individual seeds are stored in `src/seeds/` as JSON files. These are dynamically aggregated by `src/data.ts`. Data includes `name`, `category` (Gemüse, Kräuter, Salat, Blumen), `origin` (e.g., Bingenheimer), `instructions`, and companion planting info.
-2.  **Bed Planning:** Beds are configured in `beds_data.json` and persisted in `localStorage`. The UI allows real-time companion planting checks based on the seed data. Beds are automatically numbered from left to right (Beet 1, Beet 2, etc.) and can be dynamically reordered using the arrow controls.
-3.  **Jungpflanzen-Support:** The system supports both seeds and young plants. For young plants (e.g., from Dehner), the calendar starts directly with the planting phase ("P"), skipping the "V" and "D" phases.
-4.  **Foto-Dokumentation 2026:** Integrates historical plant growth data and photo records directly from the `Garten 2026.docx` file. This data is structured in `src/documentation_data.json` and presented in a dedicated visual timeline view in the UI.
-5.  **UI/UX:** The React frontend (Vite) provides a seasonal calendar, companion planting visualization, and a bed-specific image gallery for tracking progress. The layout is fully responsive and optimized for mobile (portrait mode) with sticky columns in the calendar table for easier navigation on small screens.
-6.  **Calendar Logic:**
-    - **V**: Voranzucht (Indoor/Greenhouse)
-    - **D**: Direktsaat (Direct sowing in bed, no prior Voranzucht)
-    - **P**: Pflanzung (Transplanting to bed after Voranzucht)
-    - **E**: Ernte (Harvest)
-7.  **Resources:** The UI provides direct access to the official Bingenheimer seed calendar and companion planting guides (`Mischkulturen.pdf`).
-8.  **Automatic Research:** `watcher.js` identifies seeds with missing `instructions` and logs them to `pending_research.log`.
-9.  **Agent Mandate:** Gemini CLI scans for "pending" seeds, performs research (via `gartentipp313.pdf` & web search), and updates the JSON files with `instructions`, `goodNeighbors`, `badNeighbors`, and `origin`. **If `origin` is specified, it MUST be included in the web search query for higher precision.** Otherwise, a general search is performed.
+1. **Seed Management:** Individual seeds (77 deduplicated varieties, including the Oct 2026 Bingenheimer order) are stored in `src/seeds/` as JSON files and dynamically aggregated and sorted alphabetically (`de`) by `src/data.ts`. Data includes `name`, `category` (`Gemüse`, `Kräuter`, `Salat`, `Blumen`), `nutrientConsumption` (`Starkzehrer`, `Mittelzehrer`, `Schwachzehrer`), `origin` (e.g., Bingenheimer Saatgut), `instructions`, `calendar`, and companion planting info.
+2. **Bed Planning & Companion Checking:** Beds (13 outdoor beds + `Gewächshaus`) are initialized from `localStorage` (`garden-beds-v2`) with fallback and one-click reset to `src/beds_data.json`. Bed names are inline-editable and beds can be reordered with arrow controls. Clicking a row's plant opens its detail modal. Real-time companion planting evaluation lives in `src/utils/companion.ts`, using plant-family and synonym matching (`Kohlarten`, `Bohnen`, `Möhren`/`Karotten`, `Lauch`/`Porree`, etc.) and reporting all good/bad pairings.
+3. **Jungpflanzen-Support:** The system supports both seeds and young plants. For young plants (e.g., from Dehner), the calendar starts directly with the planting phase (`P`), skipping `V` and `D`.
+4. **Foto-Dokumentation 2026:** Integrates historical plant growth notes and 54 EXIF-corrected WebP photos (`public/images/image1.webp`–`image54.webp`, Feb 23 – Oct 18, 2026) extracted from `Garten 2026.docx` into `src/documentation_data.json`. Includes newest/oldest sort toggle, date jump bar, and a lightbox modal with click and keyboard navigation (`ArrowLeft`, `ArrowRight`, `Escape`).
+5. **UI/UX:** The React frontend provides a 3-column monthly spotlight (`Voranzucht`, `Aussaat / Pflanzung`, `Ernte`) with a "Nur meine Beete" toggle, a filterable seasonal calendar (category, nutrient class, search, and "In meinen Beeten" chips), a bed planner with gallery modals, and a responsive mobile layout with sticky calendar columns. Local-only dev server actions (`/api/*`) are automatically hidden in production (`!import.meta.env.DEV`), while adding custom seeds in production persists to `localStorage` (`garden-custom-seeds-v1`).
+6. **Calendar Logic:**
+   - **V**: Voranzucht (Indoor/Greenhouse)
+   - **D**: Direktsaat (Direct sowing in bed, no prior Voranzucht)
+   - **P**: Pflanzung (Transplanting to bed after Voranzucht)
+   - **E**: Ernte (Harvest)
+7. **Resources:** The UI provides direct access to the official Bingenheimer seed calendar and companion planting guides (`Mischkulturen.pdf`).
+8. **Automatic Research:** `watcher.js` identifies seeds with missing `instructions` and logs them to `pending_research.log`.
+9. **Agent Mandate:** Scan for "pending" seeds or newly provided order files (`.eml` / `.pdf`), perform research (via `gartentipp313.pdf` & web search), and update `src/seeds/*.json` with `instructions`, `nutrientConsumption`, `calendar`, `goodNeighbors`, `badNeighbors`, and `origin`. **If `origin` is specified, it MUST be included in the web search query for higher precision.** Otherwise, a general search is performed.
 
 ## Main Commands
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Start the Vite development server (UI) inside `garten-planer`. |
+| `npm run dev` | Start the Vite development server (UI + local `/api/*` endpoints) inside `garten-planer`. |
 | `node watcher.js` | Start the seed watcher (background monitoring) inside `garten-planer`. |
-| `npm run build` | Compile the TypeScript/React application for production inside `garten-planer`. |
+| `npm run build` | Type-check (`tsc`) and compile the React application for production inside `garten-planer`. |
 | `npm run preview` | Preview the production build locally inside `garten-planer`. |
-| `git push` | Push changes (including bed updates) to GitHub/Vercel. |
+| `git push` | Push changes (including seed/bed/photo updates) to GitHub/Vercel. |
 
 ---
 *Note: Always check `pending_research.log` inside `garten-planer` for seeds requiring data enrichment.*
