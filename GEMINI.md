@@ -14,6 +14,7 @@ The Garten-Planer app is a specialized tool for managing garden beds, seed data,
 7. **Resources:** The UI provides direct access to the official Bingenheimer seed calendar and companion planting guides (`Mischkulturen.pdf`).
 8. **Automatic Research:** `watcher.js` identifies seeds with missing `instructions` and logs them to `pending_research.log`.
 9. **Agent Mandate:** Scan for "pending" seeds or newly provided order files (`.eml` / `.pdf`), perform research (via `gartentipp313.pdf` & web search), and update `src/seeds/*.json` with `instructions`, `nutrientConsumption`, `calendar`, `goodNeighbors`, `badNeighbors`, and `origin`. **If `origin` is specified, it MUST be included in the web search query for higher precision.** Otherwise, a general search is performed.
+10. **Documentation Maintenance (Mandatory):** After any meaningful code, data, photo, or workflow update, ALWAYS update `ARCHITECTURE.md`, `ARCHITECTURE.txt` (identical mirror), and `GEMINI.md` in the same session so counts, file trees, workflows, and features stay current.
 
 ## Main Commands
 
