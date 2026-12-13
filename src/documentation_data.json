@@ -474,5 +474,101 @@
         ]
       }
     ]
+  },
+  {
+    "date": "27.9",
+    "formattedDate": "27. September 2026",
+    "entries": [
+      {
+        "text": null,
+        "images": [
+          "image42.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image43.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image44.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image45.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image46.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image47.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image48.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image49.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image50.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image51.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "4.10",
+    "formattedDate": "4. Oktober 2026",
+    "entries": [
+      {
+        "text": null,
+        "images": [
+          "image52.jpg"
+        ]
+      },
+      {
+        "text": null,
+        "images": [
+          "image53.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "18.10",
+    "formattedDate": "18. Oktober 2026",
+    "entries": [
+      {
+        "text": null,
+        "images": [
+          "image54.jpg"
+        ]
+      }
+    ]
   }
 ]
