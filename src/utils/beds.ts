@@ -34,7 +34,15 @@ export const normalizeBeds = (rawBeds: Bed[]): Bed[] =>
     images: bed.images ? bed.images.map(migrateImagePath) : []
   }));
 
-export const bedsEqual = (a: Bed[], b: Bed[]) => JSON.stringify(a) === JSON.stringify(b);
+// Independent of key order, which the online database does not keep
+const canonical = (value: unknown) =>
+  JSON.stringify(value, (_key, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v
+  );
+
+export const bedsEqual = (a: Bed[], b: Bed[]) => canonical(a) === canonical(b);
 
 export const renameSeedInBeds = (beds: Bed[], oldName: string, newName: string): Bed[] =>
   oldName === newName
@@ -125,7 +133,8 @@ export function loadSeasons(published: Seasons, publishedLocal: Seasons): Loaded
       const local = normalizeBeds(saved);
       if (bedsEqual(local, seasons[year])) continue;
       seasons[year] = local;
-      outdated[year] = localStorage.getItem(baseKey(year)) !== JSON.stringify(published[year] ?? []);
+      const base = JSON.parse(localStorage.getItem(baseKey(year)) || 'null');
+      outdated[year] = !Array.isArray(base) || !bedsEqual(base, published[year] ?? []);
     } catch (e) {
       console.error(`Failed to load beds for ${year}:`, e);
     }

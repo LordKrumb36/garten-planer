@@ -25,6 +25,8 @@ garten-planer/
 │   │   └── ...
 │   ├── utils/
 │   │   ├── beds.ts                    # Saisons laden/speichern, Abgleich mit dem veröffentlichten Plan, Umbenennungen
+│   │   ├── cloud.ts                   # Online-Speicher (Supabase): Pläne laden, speichern, mit den Dateien zusammenführen
+│   │   ├── useCloudSync.ts            # Abgleich zwischen Geräten: wann geladen und gespeichert wird
 │   │   ├── rotation.ts                # Fruchtfolge: Pflanzenfamilien, Anbaupausen, Warnungen je Beet
 │   │   └── companion.ts               # Pflanzenfamilien- & Synonym-basierte Mischkultur-Prüfung
 │   ├── App.css                        # Styling (Garten-Farbpalette, Filter, 3-Spalten-Spotlight, Timeline, Lightbox)
@@ -33,6 +35,10 @@ garten-planer/
 │   ├── data.ts                        # Lädt & sortiert dynamisch alle seeds/*.json-Dateien alphabetisch
 │   ├── documentation_data.json        # Chronologisches Tagebuch 2026 (23. Feb. - 18. Okt. 2026, 54 Fotos)
 │   └── main.tsx                       # React-Einstiegspunkt
+├── supabase/
+│   ├── setup.sql                      # Tabelle & Zugriffsregeln, einmal im Supabase-SQL-Editor ausführen
+│   └── login.sql                      # Nur für später: Ändern erst nach Anmeldung
+├── .env.example                       # Vorlage für die Supabase-Zugangswerte (.env wird nicht hochgeladen)
 ├── index.html                         # HTML-Grundgerüst
 ├── package.json                       # npm-Abhängigkeiten & Build-Skripte
 ├── tsconfig.json                      # TypeScript-Konfiguration
@@ -42,7 +48,7 @@ garten-planer/
 
 ---
 
-## 🔄 2. Die 4 Kern-Workflows
+## 🔄 2. Die 5 Kern-Workflows
 
 ```mermaid
 graph TD
@@ -84,12 +90,24 @@ graph TD
 ### C. Sicherungs- & Deployment-Workflow
 * **Ziel:** Zuverlässige lokale Persistenz im Browser und sauberes Deployment auf Vercel.
 * **Ablauf:**
-  1. Nur echte Änderungen an Beeten werden je Saison im `localStorage` gesichert (2026: `garden-beds-v2`, danach `garden-beds-v2-<Jahr>`), zusammen mit dem Plan, auf dem sie beruhen (Endung `-base`). Ohne eigene Änderungen folgt jeder Browser automatisch dem veröffentlichten `src/beds_data.json`. Hat sich der veröffentlichte Plan seit den eigenen Änderungen geändert, fragt ein Hinweis, welcher Stand gelten soll; über **Zurücksetzen** lässt sich jederzeit der GitHub-Stand (`src/beds_data.json`) wiederherstellen.
+  1. Nur echte Änderungen an Beeten werden je Saison im `localStorage` gesichert (2026: `garden-beds-v2`, danach `garden-beds-v2-<Jahr>`), zusammen mit dem Plan, auf dem sie beruhen (Endung `-base`). Ohne eigene Änderungen folgt jeder Browser automatisch dem Online-Plan (siehe Online-Abgleich), sonst dem veröffentlichten `src/beds_data.json`. Hat sich der veröffentlichte Plan seit den eigenen Änderungen geändert, fragt ein Hinweis, welcher Stand gelten soll; über **Zurücksetzen** lässt sich jederzeit der GitHub-Stand (`src/beds_data.json`) wiederherstellen.
   2. Im lokalen Entwicklungsmodus (`npm run dev`) stehen zusätzlich **Planung sichern** (schreibt `src/beds_data.json`), **Synchronisieren** und **Asset wählen** zur Verfügung. Auf der Live-App (Vercel) werden diese Dev-only-Buttons automatisch ausgeblendet; neu angelegtes Saatgut wird online im `localStorage` (`garden-custom-seeds-v1`) gespeichert. Wird eine Sorte umbenannt, ziehen die Beete mit; online merkt sich `replaces` die ersetzte Original-Sorte.
   3. Die Dev-API findet Sorten über ihren Namen statt über den Dateinamen (auch in `initial_seeds.json`), passt beim Umbenennen `src/beds_data.json` an und lehnt doppelte Namen ab.
   4. Nach lokalen Datei-Updates löst `git push` den automatischen Vercel-Build aus.
 
-### D. KI-Recherche- & Saatgut-Workflow
+### D. Online-Abgleich (Supabase)
+* **Ziel:** Änderungen am Beetplan kommen auf allen Geräten an. Der Gartenplaner hat dafür ein eigenes Supabase-Projekt (getrennt von der Weinapp).
+* **Einrichtung:** `supabase/setup.sql` ausführen, dann `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` bei Vercel und lokal in `.env` eintragen. Ohne diese Werte läuft die App wie vorher, nur mit `localStorage`.
+* **Zugriff:** Vorläufig ohne Anmeldung: Jeder mit dem Link darf den Plan lesen und ändern. Eine Anmeldung ist vorbereitet, die Schritte stehen in `supabase/login.sql`.
+* **Ablauf:**
+  1. Die App lädt die Pläne beim Start und immer, wenn sie wieder in den Vordergrund kommt. Änderungen speichert sie nach etwa einer Sekunde (Tabelle `bed_plans`, eine Zeile je Saison).
+  2. Liegt eine Saison online, gilt dieser Plan vor `src/beds_data.json`. Pflanzen dann in der App ändern, nicht in der Datei. Neue Fotos und Vorschaubilder aus der Datei kommen weiterhin dazu.
+  3. Haben zwei Geräte gleichzeitig geändert, wird nichts überschrieben: Ein Hinweis fragt, welcher Stand gelten soll.
+  4. Ist Supabase pausiert oder nicht erreichbar, läuft die App mit dem letzten bekannten Stand (`garden-cloud-v1` im `localStorage`) weiter und holt das Speichern nach.
+  5. **Planung sichern** (Dev-Modus) schreibt den aktuellen Stand als Sicherung in `src/beds_data.json`.
+* **Noch nicht abgeglichen:** eigene oder umbenannte Sorten und neue Fotos.
+
+### E. KI-Recherche- & Saatgut-Workflow
 * **Ziel:** Pflege eines vollständigen, dublettenfreien Saatgut-Katalogs (inkl. direkter Übernahme neuer Bingenheimer-Bestellungen).
 * **Ablauf:**
   1. Neue Bestellungen (z. B. `.eml` oder PDF) oder fehlende Daten (`pending_research.log`) werden recherchiert (Web + `gartentipp313.pdf` / Bingenheimer Aussaatkalender).

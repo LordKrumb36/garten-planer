@@ -2209,3 +2209,51 @@ tr:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Online storage status above the seasons */
+.cloud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+  background: #fffaf0;
+  border: 1px solid #f6ad55;
+  border-radius: 1rem;
+  font-size: 0.9rem;
+  color: #4a5568;
+}
+
+.cloud-bar.online {
+  background: #f0fff4;
+  border-color: #9ae6b4;
+}
+
+.cloud-bar svg {
+  flex-shrink: 0;
+}
+
+.cloud-bar span {
+  flex: 1 1 12rem;
+}
+
+.cloud-bar button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  background: white;
+  color: #276749;
+  border: 1px solid #c6f6d5;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-error {
+  margin: 0;
+  color: #c53030;
+}

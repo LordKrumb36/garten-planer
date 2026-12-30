@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Sprout, Calendar, Info, Leaf, Search, ThumbsUp, ThumbsDown,
   Plus, X, RefreshCw, Edit, Trash2, Camera, Image as ImageIcon,
-  Cloud, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, RotateCcw, ArrowUpDown
+  Cloud, CloudOff, LogIn, LogOut, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, RotateCcw, ArrowUpDown
 } from 'lucide-react';
 import { seedData as staticSeedData, months, SeedData } from './data';
 import staticBedsData from './beds_data.json';
@@ -13,6 +13,10 @@ import {
   loadSeasons, mapSeasons, normalizeBeds, persistSeasons, renameSeedInBeds
 } from './utils/beds';
 import { findRotationConflict } from './utils/rotation';
+import {
+  CloudPlans, LOGIN_REQUIRED, cachePlans, deletePlan, loadCachedPlans, mergePublished, supabase, withoutLocalRenames
+} from './utils/cloud';
+import { adoptPublished, useCloudSync } from './utils/useCloudSync';
 import './App.css';
 
 interface DocEntry {
@@ -39,7 +43,8 @@ const generateId = () => {
   return Math.random().toString(36).substring(2, 11);
 };
 
-const publishedSeasons = mapSeasons(staticBedsData as Seasons, normalizeBeds);
+// Plans that ship with the app; plans saved online win over them
+const fileSeasons = mapSeasons(staticBedsData as Seasons, normalizeBeds);
 
 const monthNamesFull: Record<string, { name: string; desc: string }> = {
   'Jan': { name: 'Januar', desc: 'Zeit für die Planung und erste Vorbereitungen.' },
@@ -89,9 +94,11 @@ function App() {
   // Opened from the overview strip: arrows step through those photos only
   const [lightboxFromOverview, setLightboxFromOverview] = useState(false);
 
+  const [cloudPlans, setCloudPlans] = useState(loadCachedPlans);
+  const publishedSeasons = useMemo(() => mergePublished(fileSeasons, cloudPlans), [cloudPlans]);
   const publishedLocal = useMemo(
     () => mapSeasons(publishedSeasons, b => applyLocalRenames(b, customSeeds)),
-    [customSeeds]
+    [publishedSeasons, customSeeds]
   );
   const [initial] = useState(() => loadSeasons(publishedSeasons, publishedLocal));
   const [seasons, setSeasons] = useState<Seasons>(initial.seasons);
@@ -114,7 +121,68 @@ function App() {
 
   useEffect(() => {
     persistSeasons(seasons, publishedSeasons, publishedLocal, outdatedSeasons);
-  }, [seasons, publishedLocal, outdatedSeasons]);
+  }, [seasons, publishedSeasons, publishedLocal, outdatedSeasons]);
+
+  useEffect(() => { cachePlans(cloudPlans); }, [cloudPlans]);
+
+  const handlePlansFetched = (plans: CloudPlans) => {
+    const published = mergePublished(fileSeasons, plans);
+    const next = adoptPublished(
+      seasons,
+      outdatedSeasons,
+      { published: publishedSeasons, local: publishedLocal },
+      { published, local: mapSeasons(published, b => applyLocalRenames(b, customSeeds)) }
+    );
+    setCloudPlans(plans);
+    setSeasons(next.seasons);
+    setOutdatedSeasons(next.outdated);
+    if (!next.seasons[season]) setSeason(defaultSeason(Object.keys(next.seasons)));
+  };
+
+  const unsavedSeasons = useMemo(
+    () => Object.fromEntries(
+      Object.entries(seasons)
+        .filter(([year, b]) => !outdatedSeasons[year] && !(year in publishedLocal && bedsEqual(b, publishedLocal[year])))
+        .map(([year, b]) => [year, withoutLocalRenames(b, customSeeds)])
+    ),
+    [seasons, publishedLocal, outdatedSeasons, customSeeds]
+  );
+
+  const { session, canSave, status: cloudStatus } = useCloudSync({
+    plans: cloudPlans,
+    published: fileSeasons,
+    unsaved: unsavedSeasons,
+    onFetched: handlePlansFetched,
+    onSaved: (year, plan) => setCloudPlans(prev => ({ ...prev, [year]: plan }))
+  });
+  const savesOnline = canSave && (cloudStatus === 'ready' || cloudStatus === 'loading');
+  const hasUnsaved = Object.keys(unsavedSeasons).length > 0;
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setIsLoggingIn(true);
+    setLoginError('');
+    const { error } = await supabase!.auth.signInWithPassword({
+      email: (form.get('email') as string).trim(),
+      password: form.get('password') as string
+    });
+    setIsLoggingIn(false);
+    if (!error) {
+      setIsLoginOpen(false);
+    } else if (error.code === 'invalid_credentials') {
+      setLoginError('E-Mail oder Passwort stimmt nicht.');
+    } else {
+      console.error(error);
+      setLoginError('Die Anmeldung klappt gerade nicht. Bitte später noch einmal versuchen.');
+    }
+  };
+
+  // Only this device; the default would sign out all others too
+  const handleLogout = () => { supabase!.auth.signOut({ scope: 'local' }); };
 
   useEffect(() => {
     localStorage.setItem('garden-custom-seeds-v1', JSON.stringify(customSeeds));
@@ -297,16 +365,31 @@ function App() {
     }
   };
 
-  const handleResetBedsToDefault = () => {
-    if (!isPublishedSeason) {
-      if (!window.confirm(`Saison ${season} mit allen Beeten löschen? Sie ist nur in diesem Browser gespeichert.`)) return;
+  // Seasons in src/beds_data.json would come back, so only added ones can be deleted
+  const canDeleteSeason = !(season in fileSeasons) && (season in cloudPlans ? savesOnline : !isPublishedSeason);
+
+  const handleResetBedsToDefault = async () => {
+    if (canDeleteSeason) {
+      const isOnline = season in cloudPlans;
+      const where = isOnline ? 'Sie verschwindet auf allen Geräten.' : 'Sie ist nur in diesem Browser gespeichert.';
+      if (!window.confirm(`Saison ${season} mit allen Beeten löschen? ${where}`)) return;
+      if (isOnline) {
+        try {
+          await deletePlan(season);
+        } catch (err) {
+          console.error(err);
+          alert('Löschen hat nicht geklappt. Bitte später noch einmal versuchen.');
+          return;
+        }
+        setCloudPlans(({ [season]: _deleted, ...others }) => others);
+      }
       const { [season]: _removed, ...rest } = seasons;
       forgetSeason(season);
       setSeasons(rest);
       setSeason(defaultSeason(Object.keys(rest)));
       return;
     }
-    if (!window.confirm(`Lokale Beet-Änderungen für ${season} verwerfen und den gespeicherten Stand aus GitHub laden?`)) return;
+    if (!window.confirm(`Lokale Beet-Änderungen für ${season} verwerfen und den ${season in cloudPlans ? 'online gespeicherten Stand' : 'gespeicherten Stand aus GitHub'} laden?`)) return;
     setBeds(publishedLocal[season]);
     markPlanDecided();
   };
@@ -456,8 +539,12 @@ function App() {
       if (response.ok) {
         if (isRename) {
           // The server renamed the variety in src/beds_data.json too; keep local edits in step
-          const rename = (all: Seasons) => mapSeasons(all, b => renameSeedInBeds(b, oldName!, newSeed.name));
-          persistSeasons(rename(seasons), rename(publishedSeasons), rename(publishedLocal), outdatedSeasons);
+          // Plans saved online still have the old name until this edit is saved there
+          const rename = (all: Seasons, skipOnline = false): Seasons => Object.fromEntries(
+            Object.entries(all).map(([year, b]) =>
+              [year, skipOnline && year in cloudPlans ? b : renameSeedInBeds(b, oldName!, newSeed.name)])
+          );
+          persistSeasons(rename(seasons), rename(publishedSeasons, true), rename(publishedLocal, true), outdatedSeasons);
         }
         setIsAddModalOpen(false);
         setSeedToEdit(null);
@@ -602,12 +689,12 @@ function App() {
             {planOutdated && (
               <div className="plan-notice" role="status">
                 <p>
-                  <strong>Der veröffentlichte Beetplan {season} weicht von deinem ab.</strong> In diesem Browser
+                  <strong>Der {season in cloudPlans ? 'online gespeicherte' : 'veröffentlichte'} Beetplan {season} weicht von deinem ab.</strong> In diesem Browser
                   ist noch ein eigener Stand gespeichert. Welchen möchtest du verwenden?
                 </p>
                 <div className="plan-notice-actions">
                   <button className="primary" onClick={() => { setBeds(publishedLocal[season] ?? []); markPlanDecided(); }}>
-                    Veröffentlichten Plan laden
+                    {season in cloudPlans ? 'Online-Plan laden' : 'Veröffentlichten Plan laden'}
                   </button>
                   <button onClick={markPlanDecided}>Meinen Stand behalten</button>
                 </div>
@@ -794,9 +881,9 @@ function App() {
               <div className="section-header">
                 <h3>🧺 Meine Beete {season}</h3>
                 <div className="beds-header-actions">
-                  {hasLocalBedChanges && (
-                    <button className="reset-beds-btn" onClick={handleResetBedsToDefault} title="Auf gespeicherten Stand zurücksetzen">
-                      <RotateCcw size={16} /> {isPublishedSeason ? 'Zurücksetzen' : 'Saison löschen'}
+                  {(canDeleteSeason || (hasLocalBedChanges && !savesOnline)) && (
+                    <button className="reset-beds-btn" onClick={handleResetBedsToDefault} title={canDeleteSeason ? 'Diese Saison löschen' : 'Auf gespeicherten Stand zurücksetzen'}>
+                      {canDeleteSeason ? <Trash2 size={16} /> : <RotateCcw size={16} />} {canDeleteSeason ? 'Saison löschen' : 'Zurücksetzen'}
                     </button>
                   )}
                   <button className="add-bed-btn" onClick={handleAddBed}>
@@ -804,6 +891,31 @@ function App() {
                   </button>
                 </div>
               </div>
+              {supabase && (
+                <div className={`cloud-bar ${savesOnline ? 'online' : ''}`}>
+                  {savesOnline ? <Cloud size={18} /> : <CloudOff size={18} />}
+                  <span role="status">
+                    {!canSave
+                      ? (hasUnsaved
+                          ? 'Deine Änderungen sind nur auf diesem Gerät. Melde dich an, um sie überall zu haben.'
+                          : 'Zum Ändern auf allen Geräten bitte anmelden.')
+                      : cloudStatus === 'forbidden'
+                        ? 'Der Online-Speicher lässt keine Änderungen zu. Sie bleiben auf diesem Gerät.'
+                        : cloudStatus === 'offline'
+                          ? 'Online-Speicher nicht erreichbar. Änderungen bleiben auf diesem Gerät und werden später gesichert.'
+                          : planOutdated
+                            ? 'Bitte oben wählen, welcher Plan gelten soll.'
+                            : hasUnsaved || cloudStatus === 'loading'
+                              ? 'Wird abgeglichen …'
+                              : 'Auf allen Geräten gespeichert.'}
+                  </span>
+                  {LOGIN_REQUIRED && (session ? (
+                    <button onClick={handleLogout}><LogOut size={16} /> Abmelden</button>
+                  ) : (
+                    <button onClick={() => { setLoginError(''); setIsLoginOpen(true); }}><LogIn size={16} /> Anmelden</button>
+                  ))}
+                </div>
+              )}
               <div className="season-bar" role="group" aria-label="Saison">
                 {seasonYears.map(year => (
                   <button
@@ -1074,6 +1186,30 @@ function App() {
           </div>
         )}
       </main>
+
+      {/* Login Modal */}
+      {isLoginOpen && (
+        <div className="modal-overlay" onClick={() => setIsLoginOpen(false)}>
+          <div className="modal-content" role="dialog" aria-label="Anmelden" onClick={e => e.stopPropagation()}>
+            <button className="close-btn" onClick={() => setIsLoginOpen(false)} title="Schließen"><X /></button>
+            <h2>Anmelden</h2>
+            <form onSubmit={handleLogin} className="add-form">
+              <div className="form-group">
+                <label htmlFor="login-email">E-Mail</label>
+                <input id="login-email" name="email" type="email" autoComplete="username" required autoFocus />
+              </div>
+              <div className="form-group">
+                <label htmlFor="login-password">Passwort</label>
+                <input id="login-password" name="password" type="password" autoComplete="current-password" required />
+              </div>
+              {loginError && <p className="login-error" role="alert">{loginError}</p>}
+              <button type="submit" className="submit-btn" disabled={isLoggingIn}>
+                {isLoggingIn ? 'Wird angemeldet …' : 'Anmelden'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Add / Edit Seed Modal */}
       {isAddModalOpen && (
