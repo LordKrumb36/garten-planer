@@ -70,11 +70,13 @@ graph TD
   * Am Handy (bis 768 px) springt eine mitlaufende Leiste direkt zu **Jetzt**, **Kalender** und **Beete**.
   * Das **Monats-Spotlight** zeigt 3 Karten (**Voranzucht**, **Aussaat/Pflanzung**, **Ernte**) mit Umschalter **„Nur meine Beete“**.
   * Der **Anbaukalender** ist alphabetisch sortiert und filterbar nach **Kategorie** (`Gemüse`, `Kräuter`, `Salat`, `Blumen`), **Zehrer-Klasse** (`Stark-/Mittel-/Schwachzehrer`), Suche (Name/Herkunft) und **„In meinen Beeten“**.
+  * Die Beete stehen wie im Garten **untereinander**: Beet 1 oben bis Beet 13, darunter das Gewächshaus. Am PC ist jedes Beet ein breiter Streifen mit den Pflanzen nebeneinander; die Pfeile verschieben ein Beet nach oben oder unten.
   * Beetnamen (inkl. **Gewächshaus**) sind direkt inline editierbar; ein Klick auf eine Beet-Reihe öffnet direkt das Pflanzen-Detail-Modal.
 
 ### B. Foto-Tagebuch- & Timeline-Workflow
 * **Ziel:** Visualisierung des Wachstumsfortschritts über die gesamte Saison 2026 hinweg (23. Februar – 18. Oktober 2026).
 * **Logik:** Text und 54 Bilddateien wurden aus `Garten 2026.docx` extrahiert, EXIF-korrigiert und als optimierte WebP-Dateien (`public/images/image1.webp` – `image54.webp`) gespeichert.
+* **Zuordnung zu Beeten:** 41 der 54 Fotos stehen in `src/beds_data.json` (Saison 2026, `images`) chronologisch bei allen Beeten, die darauf gut zu sehen sind; ein Foto kann zu mehreren Beeten gehören. Vom Rasen aus liegen die Beete von links (1) nach rechts (13). Die Zählung im Tagebuch-Text vom 3. April („Beet 1 Spitzkohl …“) beginnt erst bei Beet 3. Nicht zugeordnet sind Blühstreifen, Kübel, Ernte und Nahaufnahmen ohne erkennbares Beet.
 * **Navigation:** Die Timeline bietet einen **Sortier-Umschalter** (*Neueste zuerst* / *Älteste zuerst*), eine **Datums-Sprungleiste** sowie ein **Lightbox-Modal** mit Klick- und Tastaturnavigation (`←`, `→`, `Esc`).
 
 ### C. Sicherungs- & Deployment-Workflow

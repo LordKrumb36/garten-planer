@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Sprout, Calendar, Info, Leaf, Search, ThumbsUp, ThumbsDown,
   Plus, X, RefreshCw, Edit, Trash2, Camera, Image as ImageIcon,
-  Cloud, ArrowLeft, ArrowRight, RotateCcw, ArrowUpDown
+  Cloud, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, RotateCcw, ArrowUpDown
 } from 'lucide-react';
 import { seedData as staticSeedData, months, SeedData } from './data';
 import staticBedsData from './beds_data.json';
@@ -317,14 +317,14 @@ function App() {
     setBeds(beds.map(b => b.id === id ? { ...b, name } : b));
   };
 
-  const handleMoveBed = (id: string, direction: 'left' | 'right') => {
+  const handleMoveBed = (id: string, direction: 'up' | 'down') => {
     const index = beds.findIndex(b => b.id === id);
     if (index === -1) return;
-    if (direction === 'left' && index === 0) return;
-    if (direction === 'right' && index === beds.length - 1) return;
+    if (direction === 'up' && index === 0) return;
+    if (direction === 'down' && index === beds.length - 1) return;
 
     const newBeds = [...beds];
-    const targetIndex = direction === 'left' ? index - 1 : index + 1;
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
     [newBeds[index], newBeds[targetIndex]] = [newBeds[targetIndex], newBeds[index]];
     setBeds(newBeds);
   };
@@ -821,19 +821,19 @@ function App() {
                           <div className="bed-move-actions">
                             <button
                               className="move-bed-btn"
-                              onClick={() => handleMoveBed(bed.id, 'left')}
+                              onClick={() => handleMoveBed(bed.id, 'up')}
                               disabled={index === 0}
-                              title="Nach links verschieben"
+                              title="Nach oben verschieben"
                             >
-                              <ArrowLeft size={14} />
+                              <ArrowUp size={14} />
                             </button>
                             <button
                               className="move-bed-btn"
-                              onClick={() => handleMoveBed(bed.id, 'right')}
+                              onClick={() => handleMoveBed(bed.id, 'down')}
                               disabled={index === beds.length - 1}
-                              title="Nach rechts verschieben"
+                              title="Nach unten verschieben"
                             >
-                              <ArrowRight size={14} />
+                              <ArrowDown size={14} />
                             </button>
                           </div>
                           <input

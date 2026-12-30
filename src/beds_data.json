@@ -11,7 +11,11 @@
           "seedName": "Wildtomate Golden Currant"
         }
       ],
-      "images": []
+      "images": [
+        "/images/image15.webp",
+        "/images/image1.webp",
+        "/images/image49.webp"
+      ]
     },
     {
       "id": "e65d72ca-5835-40f7-aab6-a0540560c298",
@@ -28,7 +32,9 @@
         }
       ],
       "images": [
-        "/images/image1.webp"
+        "/images/image15.webp",
+        "/images/image1.webp",
+        "/images/image49.webp"
       ]
     },
     {
@@ -42,7 +48,12 @@
           "seedName": "Tomate Heart of Gold"
         }
       ],
-      "images": []
+      "images": [
+        "/images/image30.webp",
+        "/images/image7.webp",
+        "/images/image12.webp",
+        "/images/image25.webp"
+      ]
     },
     {
       "id": "5bca826e-2ebd-4d04-8cb4-a3ae3ab0b5d9",
@@ -55,7 +66,14 @@
           "seedName": "Kümmel"
         }
       ],
-      "images": []
+      "images": [
+        "/images/image30.webp",
+        "/images/image10.webp",
+        "/images/image7.webp",
+        "/images/image35.webp",
+        "/images/image12.webp",
+        "/images/image25.webp"
+      ]
     },
     {
       "id": "ab0adc09-955e-4138-aa65-9aef5214a79e",
@@ -69,6 +87,12 @@
         }
       ],
       "images": [
+        "/images/image26.webp",
+        "/images/image10.webp",
+        "/images/image13.webp",
+        "/images/image7.webp",
+        "/images/image21.webp",
+        "/images/image12.webp",
         "/images/image25.webp"
       ]
     },
@@ -89,7 +113,15 @@
           "seedName": "Sellerie Monarch"
         }
       ],
-      "images": []
+      "images": [
+        "/images/image10.webp",
+        "/images/image13.webp",
+        "/images/image7.webp",
+        "/images/image21.webp",
+        "/images/image12.webp",
+        "/images/image32.webp",
+        "/images/image50.webp"
+      ]
     },
     {
       "id": "5495f77d-4f21-4a82-ac7e-afa9b45beedd",
@@ -105,7 +137,19 @@
           "seedName": "Kohlrabi Blaro"
         }
       ],
-      "images": []
+      "images": [
+        "/images/image5.webp",
+        "/images/image37.webp",
+        "/images/image7.webp",
+        "/images/image21.webp",
+        "/images/image36.webp",
+        "/images/image34.webp",
+        "/images/image33.webp",
+        "/images/image32.webp",
+        "/images/image43.webp",
+        "/images/image44.webp",
+        "/images/image50.webp"
+      ]
     },
     {
       "id": "47d3ec10-5415-449c-884e-60e3f6d862dd",
@@ -119,6 +163,13 @@
         }
       ],
       "images": [
+        "/images/image37.webp",
+        "/images/image17.webp",
+        "/images/image7.webp",
+        "/images/image40.webp",
+        "/images/image36.webp",
+        "/images/image34.webp",
+        "/images/image33.webp",
         "/images/image32.webp"
       ]
     },
@@ -136,7 +187,19 @@
           "seedName": "Wirsing Winterfürst 2"
         }
       ],
-      "images": []
+      "images": [
+        "/images/image22.webp",
+        "/images/image37.webp",
+        "/images/image17.webp",
+        "/images/image7.webp",
+        "/images/image14.webp",
+        "/images/image36.webp",
+        "/images/image34.webp",
+        "/images/image31.webp",
+        "/images/image46.webp",
+        "/images/image48.webp",
+        "/images/image51.webp"
+      ]
     },
     {
       "id": "c3071a2d-1f15-47bc-96c3-bf5763393bc3",
@@ -146,7 +209,15 @@
           "seedName": "Grünkohl 'Lerchenzungen'"
         }
       ],
-      "images": []
+      "images": [
+        "/images/image29.webp",
+        "/images/image7.webp",
+        "/images/image6.webp",
+        "/images/image36.webp",
+        "/images/image16.webp",
+        "/images/image31.webp",
+        "/images/image51.webp"
+      ]
     },
     {
       "id": "fc384fbf-ef92-4f93-9db0-01ea9f629538",
@@ -160,7 +231,13 @@
         }
       ],
       "images": [
-        "/images/image31.webp"
+        "/images/image8.webp",
+        "/images/image6.webp",
+        "/images/image36.webp",
+        "/images/image16.webp",
+        "/images/image31.webp",
+        "/images/image47.webp",
+        "/images/image51.webp"
       ]
     },
     {
@@ -181,6 +258,8 @@
         }
       ],
       "images": [
+        "/images/image28.webp",
+        "/images/image4.webp",
         "/images/image19.webp"
       ]
     },
@@ -196,6 +275,8 @@
         }
       ],
       "images": [
+        "/images/image39.webp",
+        "/images/image11.webp",
         "/images/image24.webp"
       ]
     },
