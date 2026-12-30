@@ -24,11 +24,12 @@ garten-planer/
 │   │   ├── zucchini.json
 │   │   └── ...
 │   ├── utils/
-│   │   ├── beds.ts                    # Laden/Speichern der Beete, Abgleich mit dem veröffentlichten Plan, Umbenennungen
+│   │   ├── beds.ts                    # Saisons laden/speichern, Abgleich mit dem veröffentlichten Plan, Umbenennungen
+│   │   ├── rotation.ts                # Fruchtfolge: Pflanzenfamilien, Anbaupausen, Warnungen je Beet
 │   │   └── companion.ts               # Pflanzenfamilien- & Synonym-basierte Mischkultur-Prüfung
 │   ├── App.css                        # Styling (Garten-Farbpalette, Filter, 3-Spalten-Spotlight, Timeline, Lightbox)
 │   ├── App.tsx                        # Hauptkomponente (State-Management, Filter, UI-Rendering, Modals)
-│   ├── beds_data.json                 # 14-Beete-Konfiguration (13 Freilandbeete + Gewächshaus)
+│   ├── beds_data.json                 # Beetpläne je Saison: { "2026": [...], "2027": [...] } (je 13 Freilandbeete + Gewächshaus)
 │   ├── data.ts                        # Lädt & sortiert dynamisch alle seeds/*.json-Dateien alphabetisch
 │   ├── documentation_data.json        # Chronologisches Tagebuch 2026 (23. Feb. - 18. Okt. 2026, 54 Fotos)
 │   └── main.tsx                       # React-Einstiegspunkt
@@ -63,6 +64,8 @@ graph TD
   * Zusammengesetzte Namen, die eine andere Pflanze enthalten, stehen in `COMPOUND_ALIASES` (`Knoblauch`/`Schnittlauch`/`Bärlauch` ≠ `Lauch`, `Salatgurke` ≠ `Salat`).
   * `goodNeighbors` färben den Hintergrund grün ein und listen alle guten Partner im Tooltip.
   * `badNeighbors` lösen eine rote Warnung mit allen Konflikten (und ggf. guten Partnern) aus.
+* **Saisons:** Über die Jahresauswahl hat jedes Jahr einen eigenen Beetplan. „+ Jahr“ legt die nächste Saison mit denselben Beeten ohne Pflanzen an. Beete behalten über alle Jahre dieselbe `id`, darüber läuft der Fruchtfolge-Vergleich. Voreingestellt ist das aktuelle Jahr, ab November das folgende. Filter wie „Nur meine Beete“ beziehen sich auf die gewählte Saison.
+* **Fruchtfolge (`src/utils/rotation.ts`):** Stand dieselbe Pflanzenfamilie innerhalb der Anbaupause schon im Beet, erscheint eine orange Warnung mit Jahr und Vorgänger; die Pflanzauswahl trennt passende und gesperrte Sorten. Pausen: 3 Jahre, Kreuzblütler 4, Erbsen 6 (Quelle: Landwirtschaftskammer Schleswig-Holstein, „Fruchtfolge im Garten“), Lauchgewächse 4 (eigene Saatgut-Daten). Mehrjährige Pflanzen (z. B. Artischocke) dürfen stehen bleiben. Neue Pflanzenarten bei Bedarf in `FAMILIES` ergänzen.
 * **Übersicht & Filter:**
   * Am Handy (bis 768 px) springt eine mitlaufende Leiste direkt zu **Jetzt**, **Kalender** und **Beete**.
   * Das **Monats-Spotlight** zeigt 3 Karten (**Voranzucht**, **Aussaat/Pflanzung**, **Ernte**) mit Umschalter **„Nur meine Beete“**.
@@ -77,7 +80,7 @@ graph TD
 ### C. Sicherungs- & Deployment-Workflow
 * **Ziel:** Zuverlässige lokale Persistenz im Browser und sauberes Deployment auf Vercel.
 * **Ablauf:**
-  1. Nur echte Änderungen an Beeten werden im `localStorage` (`garden-beds-v2`) gesichert, zusammen mit dem Plan, auf dem sie beruhen (`garden-beds-v2-base`). Ohne eigene Änderungen folgt jeder Browser automatisch dem veröffentlichten `src/beds_data.json`. Hat sich der veröffentlichte Plan seit den eigenen Änderungen geändert, fragt ein Hinweis, welcher Stand gelten soll; über **Zurücksetzen** lässt sich jederzeit der GitHub-Stand (`src/beds_data.json`) wiederherstellen.
+  1. Nur echte Änderungen an Beeten werden je Saison im `localStorage` gesichert (2026: `garden-beds-v2`, danach `garden-beds-v2-<Jahr>`), zusammen mit dem Plan, auf dem sie beruhen (Endung `-base`). Ohne eigene Änderungen folgt jeder Browser automatisch dem veröffentlichten `src/beds_data.json`. Hat sich der veröffentlichte Plan seit den eigenen Änderungen geändert, fragt ein Hinweis, welcher Stand gelten soll; über **Zurücksetzen** lässt sich jederzeit der GitHub-Stand (`src/beds_data.json`) wiederherstellen.
   2. Im lokalen Entwicklungsmodus (`npm run dev`) stehen zusätzlich **Planung sichern** (schreibt `src/beds_data.json`), **Synchronisieren** und **Asset wählen** zur Verfügung. Auf der Live-App (Vercel) werden diese Dev-only-Buttons automatisch ausgeblendet; neu angelegtes Saatgut wird online im `localStorage` (`garden-custom-seeds-v1`) gespeichert. Wird eine Sorte umbenannt, ziehen die Beete mit; online merkt sich `replaces` die ersetzte Original-Sorte.
   3. Die Dev-API findet Sorten über ihren Namen statt über den Dateinamen (auch in `initial_seeds.json`), passt beim Umbenennen `src/beds_data.json` an und lehnt doppelte Namen ab.
   4. Nach lokalen Datei-Updates löst `git push` den automatischen Vercel-Build aus.

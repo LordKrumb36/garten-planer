@@ -9,8 +9,10 @@ import staticBedsData from './beds_data.json';
 import documentationData from './documentation_data.json';
 import { evaluateCompanion } from './utils/companion';
 import {
-  Bed, applyLocalRenames, bedsEqual, loadBeds, normalizeBeds, persistBeds, renameSeedInBeds
+  Bed, Seasons, applyLocalRenames, bedsEqual, defaultSeason, emptySeasonFrom, forgetSeason,
+  loadSeasons, mapSeasons, normalizeBeds, persistSeasons, renameSeedInBeds
 } from './utils/beds';
+import { findRotationConflict } from './utils/rotation';
 import './App.css';
 
 interface DocEntry {
@@ -37,7 +39,7 @@ const generateId = () => {
   return Math.random().toString(36).substring(2, 11);
 };
 
-const publishedBeds = normalizeBeds(staticBedsData as Bed[]);
+const publishedSeasons = mapSeasons(staticBedsData as Seasons, normalizeBeds);
 
 const monthNamesFull: Record<string, { name: string; desc: string }> = {
   'Jan': { name: 'Januar', desc: 'Zeit für die Planung und erste Vorbereitungen.' },
@@ -83,15 +85,32 @@ function App() {
   const [activeTab, setActiveTab] = useState<'planer' | 'doku'>('planer');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  const publishedLocal = useMemo(() => applyLocalRenames(publishedBeds, customSeeds), [customSeeds]);
-  const [initialBeds] = useState(() => loadBeds(publishedBeds, publishedLocal));
-  const [beds, setBeds] = useState<Bed[]>(initialBeds.beds);
-  // True while local edits are based on an older published plan and the user has not decided yet
-  const [planOutdated, setPlanOutdated] = useState(initialBeds.outdated);
+  const publishedLocal = useMemo(
+    () => mapSeasons(publishedSeasons, b => applyLocalRenames(b, customSeeds)),
+    [customSeeds]
+  );
+  const [initial] = useState(() => loadSeasons(publishedSeasons, publishedLocal));
+  const [seasons, setSeasons] = useState<Seasons>(initial.seasons);
+  // Years whose local edits are based on an older published plan and still need a decision
+  const [outdatedSeasons, setOutdatedSeasons] = useState(initial.outdated);
+  const [season, setSeason] = useState(() => defaultSeason(Object.keys(initial.seasons)));
+
+  const seasonYears = useMemo(() => Object.keys(seasons).sort(), [seasons]);
+  const nextSeason = String(Number(seasonYears[seasonYears.length - 1]) + 1);
+  const isPublishedSeason = season in publishedLocal;
+  const planOutdated = Boolean(outdatedSeasons[season]);
+  const markPlanDecided = () => setOutdatedSeasons(prev => ({ ...prev, [season]: false }));
+
+  const beds = seasons[season];
+  const setBeds = (update: Bed[] | ((prev: Bed[]) => Bed[])) =>
+    setSeasons(prev => ({
+      ...prev,
+      [season]: typeof update === 'function' ? update(prev[season]) : update
+    }));
 
   useEffect(() => {
-    persistBeds(beds, publishedBeds, publishedLocal, planOutdated);
-  }, [beds, publishedLocal, planOutdated]);
+    persistSeasons(seasons, publishedSeasons, publishedLocal, outdatedSeasons);
+  }, [seasons, publishedLocal, outdatedSeasons]);
 
   useEffect(() => {
     localStorage.setItem('garden-custom-seeds-v1', JSON.stringify(customSeeds));
@@ -126,7 +145,10 @@ function App() {
     return set;
   }, [beds]);
 
-  const hasLocalBedChanges = useMemo(() => !bedsEqual(beds, publishedLocal), [beds, publishedLocal]);
+  const hasLocalBedChanges = useMemo(
+    () => !bedsEqual(beds, publishedLocal[season] ?? []),
+    [beds, publishedLocal, season]
+  );
 
   const filteredSeeds = useMemo(() => {
     const query = searchTerm.toLowerCase().trim();
@@ -246,7 +268,7 @@ function App() {
       const response = await fetch('/api/save-beds', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ beds }),
+        body: JSON.stringify({ seasons }),
       });
       if (response.ok) {
         alert("Planung lokal in src/beds_data.json gesichert! Jetzt einfach 'push' anweisen, damit es online erscheint.");
@@ -262,9 +284,23 @@ function App() {
   };
 
   const handleResetBedsToDefault = () => {
-    if (!window.confirm('Lokale Beet-Änderungen verwerfen und den gespeicherten Stand aus GitHub laden?')) return;
-    setBeds(publishedLocal);
-    setPlanOutdated(false);
+    if (!isPublishedSeason) {
+      if (!window.confirm(`Saison ${season} mit allen Beeten löschen? Sie ist nur in diesem Browser gespeichert.`)) return;
+      const { [season]: _removed, ...rest } = seasons;
+      forgetSeason(season);
+      setSeasons(rest);
+      setSeason(defaultSeason(Object.keys(rest)));
+      return;
+    }
+    if (!window.confirm(`Lokale Beet-Änderungen für ${season} verwerfen und den gespeicherten Stand aus GitHub laden?`)) return;
+    setBeds(publishedLocal[season]);
+    markPlanDecided();
+  };
+
+  const handleAddSeason = () => {
+    const latest = seasons[seasonYears[seasonYears.length - 1]];
+    setSeasons(prev => ({ ...prev, [nextSeason]: emptySeasonFrom(latest) }));
+    setSeason(nextSeason);
   };
 
   const handleAddBed = () => {
@@ -382,7 +418,7 @@ function App() {
       if (replaces && replaces !== newSeed.name) newSeed.replaces = replaces;
 
       setCustomSeeds(prev => [...prev.filter(s => s.name !== (oldName || newSeed.name)), newSeed]);
-      if (isRename) setBeds(prev => renameSeedInBeds(prev, oldName!, newSeed.name));
+      if (isRename) setSeasons(prev => mapSeasons(prev, b => renameSeedInBeds(b, oldName!, newSeed.name)));
       setIsAddModalOpen(false);
       setSeedToEdit(null);
       return;
@@ -401,13 +437,8 @@ function App() {
       if (response.ok) {
         if (isRename) {
           // The server renamed the variety in src/beds_data.json too; keep local edits in step
-          const renamedPublished = renameSeedInBeds(publishedBeds, oldName!, newSeed.name);
-          persistBeds(
-            renameSeedInBeds(beds, oldName!, newSeed.name),
-            renamedPublished,
-            renameSeedInBeds(publishedLocal, oldName!, newSeed.name),
-            planOutdated
-          );
+          const rename = (all: Seasons) => mapSeasons(all, b => renameSeedInBeds(b, oldName!, newSeed.name));
+          persistSeasons(rename(seasons), rename(publishedSeasons), rename(publishedLocal), outdatedSeasons);
         }
         setIsAddModalOpen(false);
         setSeedToEdit(null);
@@ -429,7 +460,9 @@ function App() {
       const custom = customSeeds.find(s => s.name === name);
       if (custom) {
         // Undo a local rename: the built-in variety comes back, also in the beds
-        if (custom.replaces) setBeds(prev => renameSeedInBeds(prev, name, custom.replaces!));
+        if (custom.replaces) {
+          setSeasons(prev => mapSeasons(prev, b => renameSeedInBeds(b, name, custom.replaces!)));
+        }
         setCustomSeeds(prev => prev.filter(s => s.name !== name));
         setSelectedSeed(null);
       } else {
@@ -550,14 +583,14 @@ function App() {
             {planOutdated && (
               <div className="plan-notice" role="status">
                 <p>
-                  <strong>Der veröffentlichte Beetplan weicht von deinem ab.</strong> In diesem Browser
+                  <strong>Der veröffentlichte Beetplan {season} weicht von deinem ab.</strong> In diesem Browser
                   ist noch ein eigener Stand gespeichert. Welchen möchtest du verwenden?
                 </p>
                 <div className="plan-notice-actions">
-                  <button className="primary" onClick={() => { setBeds(publishedLocal); setPlanOutdated(false); }}>
+                  <button className="primary" onClick={() => { setBeds(publishedLocal[season] ?? []); markPlanDecided(); }}>
                     Veröffentlichten Plan laden
                   </button>
-                  <button onClick={() => setPlanOutdated(false)}>Meinen Stand behalten</button>
+                  <button onClick={markPlanDecided}>Meinen Stand behalten</button>
                 </div>
               </div>
             )}
@@ -596,7 +629,7 @@ function App() {
                   className={`filter-chip ${spotlightOnlyBeds ? 'active' : ''}`}
                   onClick={() => setSpotlightOnlyBeds(prev => !prev)}
                 >
-                  {spotlightOnlyBeds ? '✓ Nur meine Beete' : 'Nur meine Beete anzeigen'}
+                  {spotlightOnlyBeds ? `✓ Nur meine Beete ${season}` : `Nur meine Beete ${season} anzeigen`}
                 </button>
               </div>
               <div className="spotlight-grid">
@@ -682,7 +715,7 @@ function App() {
                     className={`filter-chip ${onlyBedSeeds ? 'active' : ''}`}
                     onClick={() => setOnlyBedSeeds(prev => !prev)}
                   >
-                    {onlyBedSeeds ? '✓ In meinen Beeten' : 'In meinen Beeten'}
+                    {onlyBedSeeds ? `✓ In meinen Beeten ${season}` : `In meinen Beeten ${season}`}
                   </button>
                 </div>
               </div>
@@ -740,11 +773,11 @@ function App() {
 
             <section className="beds-section" id="section-beds">
               <div className="section-header">
-                <h3>🧺 Meine Beete</h3>
+                <h3>🧺 Meine Beete {season}</h3>
                 <div className="beds-header-actions">
                   {hasLocalBedChanges && (
                     <button className="reset-beds-btn" onClick={handleResetBedsToDefault} title="Auf gespeicherten Stand zurücksetzen">
-                      <RotateCcw size={16} /> Zurücksetzen
+                      <RotateCcw size={16} /> {isPublishedSeason ? 'Zurücksetzen' : 'Saison löschen'}
                     </button>
                   )}
                   <button className="add-bed-btn" onClick={handleAddBed}>
@@ -752,9 +785,35 @@ function App() {
                   </button>
                 </div>
               </div>
+              <div className="season-bar" role="group" aria-label="Saison">
+                {seasonYears.map(year => (
+                  <button
+                    key={year}
+                    className={`filter-chip ${year === season ? 'active' : ''}`}
+                    aria-pressed={year === season}
+                    onClick={() => setSeason(year)}
+                  >
+                    {year}
+                  </button>
+                ))}
+                <button
+                  className="filter-chip"
+                  onClick={handleAddSeason}
+                  title={`Saison ${nextSeason} mit denselben Beeten, aber ohne Pflanzen anlegen`}
+                >
+                  + {nextSeason}
+                </button>
+              </div>
               <div className="beds-grid">
                 {beds.map((bed, index) => {
                   const bedSeedNames = bed.rows.map(r => r.seedName);
+                  const lastYear = String(Number(season) - 1);
+                  const lastYearPlants = Array.from(new Set(
+                    (seasons[lastYear]?.find(b => b.id === bed.id)?.rows ?? []).map(r => r.seedName)
+                  ));
+                  const isRotationOk = (seed: SeedData) => !findRotationConflict(seasons, season, bed.id, seed.name);
+                  const fittingSeeds = allSeeds.filter(isRotationOk);
+                  const conflictingSeeds = allSeeds.filter(s => !isRotationOk(s));
                   return (
                     <div key={bed.id} className="bed-card">
                       <div className="bed-header">
@@ -798,14 +857,18 @@ function App() {
                         </button>
                       </div>
                       <div className="bed-content">
+                        {lastYearPlants.length > 0 && (
+                          <p className="bed-history"><strong>{lastYear}:</strong> {lastYearPlants.join(', ')}</p>
+                        )}
                         <div className="bed-rows-list">
                           {bed.rows.map((row, rowIndex) => {
                             const { status, reason } = evaluateCompanion(row.seedName, bedSeedNames, allSeeds);
                             const seed = seedMap.get(row.seedName);
+                            const rotation = findRotationConflict(seasons, season, bed.id, row.seedName);
                             return (
                               <div
                                 key={`${bed.id}-row-${rowIndex}`}
-                                className={`bed-row status-${status}`}
+                                className={`bed-row status-${status} ${rotation ? 'rotation-conflict' : ''}`}
                                 title={reason}
                               >
                                 <span className="row-number">{rowIndex + 1}</span>
@@ -822,7 +885,14 @@ function App() {
                                         {seed.nutrientConsumption === 'Schwachzehrer' ? 'W' : seed.nutrientConsumption[0]}
                                       </span>
                                     )}
-                                    <span>{row.seedName}</span>
+                                    <span>
+                                      {row.seedName}
+                                      {rotation && (
+                                        <small className="rotation-warning">
+                                          ⚠ {rotation.year} hier: {rotation.plants.join(', ')} ({rotation.family}, {rotation.pause} Jahre Pause)
+                                        </small>
+                                      )}
+                                    </span>
                                   </div>
                                   <button
                                     className="remove-row-btn"
@@ -845,11 +915,18 @@ function App() {
                           <optgroup label="Optionen">
                             <option value="ADD_NEW">+ Neue Pflanze anlegen...</option>
                           </optgroup>
-                          <optgroup label="Saatgut">
-                            {allSeeds.map(seed => (
+                          <optgroup label={conflictingSeeds.length > 0 ? 'Passt zur Fruchtfolge' : 'Saatgut'}>
+                            {fittingSeeds.map(seed => (
                               <option key={seed.name} value={seed.name}>{seed.name}</option>
                             ))}
                           </optgroup>
+                          {conflictingSeeds.length > 0 && (
+                            <optgroup label="⚠ Anbaupause noch nicht um">
+                              {conflictingSeeds.map(seed => (
+                                <option key={seed.name} value={seed.name}>{seed.name}</option>
+                              ))}
+                            </optgroup>
+                          )}
                         </select>
                       </div>
                     </div>

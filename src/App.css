@@ -1984,3 +1984,63 @@ tr:hover {
     font-size: 0.95rem;
   }
 }
+
+/* Seasons & crop rotation */
+.season-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.season-bar .filter-chip {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.bed-history {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #718096;
+}
+
+.rotation-warning {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #9c4221;
+}
+
+/* Orange instead of "good" or "neutral"; a bad neighbour stays red */
+.bed-row.rotation-conflict:not(.status-bad) {
+  background: #fffaf0;
+  border-color: #f6ad55;
+}
+
+.row-number {
+  flex-shrink: 0;
+}
+
+/* Long family names wrap instead of pushing the remove button out of the row */
+.row-seed-tag,
+.row-seed-info-wrapper,
+.row-seed-info-wrapper > span:last-child {
+  min-width: 0;
+}
+
+.row-seed-tag {
+  flex: 1;
+}
+
+.rotation-warning {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.row-seed-info-wrapper .nutrient-badge,
+.remove-row-btn {
+  flex-shrink: 0;
+}

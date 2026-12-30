@@ -11,9 +11,15 @@ export interface Bed {
   images?: string[];
 }
 
-const BEDS_KEY = 'garden-beds-v2';
+/** Bed plans by year. Beds keep their id across seasons, so crop rotation can compare them. */
+export type Seasons = Record<string, Bed[]>;
+
+// 2026 predates seasons and keeps the original key, so plans saved back then stay valid
+const FIRST_SEASON = '2026';
+const KEY_PREFIX = 'garden-beds-v2';
+const bedsKey = (season: string) => (season === FIRST_SEASON ? KEY_PREFIX : `${KEY_PREFIX}-${season}`);
 // Published plan (src/beds_data.json) that the local edits were made on top of
-const BASE_KEY = 'garden-beds-v2-base';
+const baseKey = (season: string) => `${bedsKey(season)}-base`;
 
 const migrateImagePath = (url: string) =>
   url.startsWith('/images/image') && url.endsWith('.jpg')
@@ -43,38 +49,79 @@ export const applyLocalRenames = (published: Bed[], customSeeds: SeedData[]): Be
     published
   );
 
-export interface LoadedBeds {
-  beds: Bed[];
-  /** Local plan differs AND the published plan changed since (or its origin is unknown) */
-  outdated: boolean;
+export const mapSeasons = (seasons: Seasons, fn: (beds: Bed[]) => Bed[]): Seasons =>
+  Object.fromEntries(Object.entries(seasons).map(([year, beds]) => [year, fn(beds)]));
+
+/** Same beds for a new year, without plants and photos. */
+export const emptySeasonFrom = (beds: Bed[]): Bed[] =>
+  beds.map(b => ({ ...b, rows: [], images: [] }));
+
+/** Current year; from November on the coming one, because that is what gets planned then. */
+export function defaultSeason(years: string[], today = new Date()): string {
+  const wanted = String(today.getFullYear() + (today.getMonth() >= 10 ? 1 : 0));
+  if (years.includes(wanted)) return wanted;
+  const sorted = [...years].sort();
+  return sorted.filter(y => y <= wanted).pop() ?? sorted[0];
 }
 
-export function loadBeds(published: Bed[], publishedLocal: Bed[]): LoadedBeds {
+function localSeasonYears(): string[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(BEDS_KEY) || 'null');
-    if (Array.isArray(saved)) {
-      const local = normalizeBeds(saved);
-      if (!bedsEqual(local, publishedLocal)) {
-        return { beds: local, outdated: localStorage.getItem(BASE_KEY) !== JSON.stringify(published) };
-      }
-    }
-  } catch (e) {
-    console.error('Failed to load beds:', e);
+    return Object.keys(localStorage)
+      .map(key => key.match(/^garden-beds-v2-(\d{4})$/)?.[1])
+      .filter((year): year is string => Boolean(year));
+  } catch {
+    return [];
   }
-  return { beds: publishedLocal, outdated: false };
+}
+
+interface LoadedSeasons {
+  seasons: Seasons;
+  /** Years whose local plan differs AND whose published plan changed since (or is of unknown origin) */
+  outdated: Record<string, boolean>;
+}
+
+export function loadSeasons(published: Seasons, publishedLocal: Seasons): LoadedSeasons {
+  const seasons: Seasons = {};
+  const outdated: Record<string, boolean> = {};
+  for (const year of new Set([...Object.keys(published), ...localSeasonYears()])) {
+    seasons[year] = publishedLocal[year] ?? [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(bedsKey(year)) || 'null');
+      if (!Array.isArray(saved)) continue;
+      const local = normalizeBeds(saved);
+      if (bedsEqual(local, seasons[year])) continue;
+      seasons[year] = local;
+      outdated[year] = localStorage.getItem(baseKey(year)) !== JSON.stringify(published[year] ?? []);
+    } catch (e) {
+      console.error(`Failed to load beds for ${year}:`, e);
+    }
+  }
+  return { seasons, outdated };
 }
 
 /** Stores only real local edits, so an untouched browser always follows the published plan. */
-export function persistBeds(beds: Bed[], published: Bed[], publishedLocal: Bed[], outdated: boolean): void {
+export function persistSeasons(
+  seasons: Seasons,
+  published: Seasons,
+  publishedLocal: Seasons,
+  outdated: Record<string, boolean>
+): void {
   try {
-    if (bedsEqual(beds, publishedLocal)) {
-      localStorage.removeItem(BEDS_KEY);
-      localStorage.removeItem(BASE_KEY);
-      return;
+    for (const [year, beds] of Object.entries(seasons)) {
+      if (bedsEqual(beds, publishedLocal[year] ?? [])) {
+        localStorage.removeItem(bedsKey(year));
+        localStorage.removeItem(baseKey(year));
+        continue;
+      }
+      localStorage.setItem(bedsKey(year), JSON.stringify(beds));
+      if (!outdated[year]) localStorage.setItem(baseKey(year), JSON.stringify(published[year] ?? []));
     }
-    localStorage.setItem(BEDS_KEY, JSON.stringify(beds));
-    if (!outdated) localStorage.setItem(BASE_KEY, JSON.stringify(published));
   } catch (e) {
     console.error('Failed to save beds:', e);
   }
+}
+
+export function forgetSeason(year: string): void {
+  localStorage.removeItem(bedsKey(year));
+  localStorage.removeItem(baseKey(year));
 }

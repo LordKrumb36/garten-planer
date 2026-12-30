@@ -1,219 +1,307 @@
-[
-  {
-    "id": "1930135a-7084-4223-9c0a-40f450aef723",
-    "name": "Beet 1",
-    "rows": [
-      {
-        "seedName": "Zucchini"
-      },
-      {
-        "seedName": "Wildtomate Golden Currant"
-      }
-    ],
-    "images": []
-  },
-  {
-    "id": "e65d72ca-5835-40f7-aab6-a0540560c298",
-    "name": "Beet 2",
-    "rows": [
-      {
-        "seedName": "Lauch"
-      },
-      {
-        "seedName": "Gurke"
-      },
-      {
-        "seedName": "Kohlrabi 'Azur Star'"
-      }
-    ],
-    "images": [
-      "/images/image1.webp"
-    ]
-  },
-  {
-    "id": "99170ee6-f2bb-43b1-a76a-9840fd016ede",
-    "name": "Beet 3",
-    "rows": [
-      {
-        "seedName": "Spitzkohl Berns"
-      },
-      {
-        "seedName": "Tomate Heart of Gold"
-      }
-    ],
-    "images": []
-  },
-  {
-    "id": "5bca826e-2ebd-4d04-8cb4-a3ae3ab0b5d9",
-    "name": "Beet 4",
-    "rows": [
-      {
-        "seedName": "Kartoffeln"
-      },
-      {
-        "seedName": "Kümmel"
-      }
-    ],
-    "images": []
-  },
-  {
-    "id": "ab0adc09-955e-4138-aa65-9aef5214a79e",
-    "name": "Beet 5",
-    "rows": [
-      {
-        "seedName": "Knollenfenchel 'Fenno'"
-      },
-      {
-        "seedName": "Möhre Dolciva"
-      }
-    ],
-    "images": [
-      "/images/image25.webp"
-    ]
-  },
-  {
-    "id": "cc69cbfd-5c3d-4b3f-abda-7a33edf3360e",
-    "name": "Beet 6",
-    "rows": [
-      {
-        "seedName": "Rote Bete (Dehner)"
-      },
-      {
-        "seedName": "Sonnenblume"
-      },
-      {
-        "seedName": "Spitzkohl Berns"
-      },
-      {
-        "seedName": "Sellerie Monarch"
-      }
-    ],
-    "images": []
-  },
-  {
-    "id": "5495f77d-4f21-4a82-ac7e-afa9b45beedd",
-    "name": "Beet 7",
-    "rows": [
-      {
-        "seedName": "Stangenbohne Brunhilde"
-      },
-      {
-        "seedName": "Kamille"
-      },
-      {
-        "seedName": "Kohlrabi Blaro"
-      }
-    ],
-    "images": []
-  },
-  {
-    "id": "47d3ec10-5415-449c-884e-60e3f6d862dd",
-    "name": "Beet 8",
-    "rows": [
-      {
-        "seedName": "Karotten (Dehner)"
-      },
-      {
-        "seedName": "Wirsing Dunkelgrüner Putjes"
-      }
-    ],
-    "images": [
-      "/images/image32.webp"
-    ]
-  },
-  {
-    "id": "69d96e8b-11b1-4020-adbc-5dedce15d59b",
-    "name": "Beet 9",
-    "rows": [
-      {
-        "seedName": "Dicke Bohne 'Ratio'"
-      },
-      {
-        "seedName": "Artischocke 'Green Globe'"
-      },
-      {
-        "seedName": "Wirsing Winterfürst 2"
-      }
-    ],
-    "images": []
-  },
-  {
-    "id": "c3071a2d-1f15-47bc-96c3-bf5763393bc3",
-    "name": "Beet 10",
-    "rows": [
-      {
-        "seedName": "Grünkohl 'Lerchenzungen'"
-      }
-    ],
-    "images": []
-  },
-  {
-    "id": "fc384fbf-ef92-4f93-9db0-01ea9f629538",
-    "name": "Beet 11",
-    "rows": [
-      {
-        "seedName": "Bunter Mangold"
-      },
-      {
-        "seedName": "Kohlrabi 'Azur Star'"
-      }
-    ],
-    "images": [
-      "/images/image31.webp"
-    ]
-  },
-  {
-    "id": "e3e7d29c-743c-4218-b53a-92af8adee51e",
-    "name": "Beet 12",
-    "rows": [
-      {
-        "seedName": "Rosenkohl (Dehner)"
-      },
-      {
-        "seedName": "Zuckererbse 'Ambrosia'"
-      },
-      {
-        "seedName": "Melone"
-      },
-      {
-        "seedName": "Kohlrabi Blaro"
-      }
-    ],
-    "images": [
-      "/images/image19.webp"
-    ]
-  },
-  {
-    "id": "597ce3e8-4c8c-4273-9930-a4aeddd5373d",
-    "name": "Beet 13",
-    "rows": [
-      {
-        "seedName": "Artischocke 'Green Globe'"
-      },
-      {
-        "seedName": "Kartoffeln"
-      }
-    ],
-    "images": [
-      "/images/image24.webp"
-    ]
-  },
-  {
-    "id": "262d8d4b-5469-463d-9a7e-559a0e563009",
-    "name": "Gewächshaus",
-    "rows": [
-      {
-        "seedName": "Tomate Marmorossa"
-      },
-      {
-        "seedName": "Paprika"
-      },
-      {
-        "seedName": "Aubergine"
-      }
-    ],
-    "images": [
-      "/images/image3.webp"
-    ]
-  }
-]
+{
+  "2026": [
+    {
+      "id": "1930135a-7084-4223-9c0a-40f450aef723",
+      "name": "Beet 1",
+      "rows": [
+        {
+          "seedName": "Zucchini"
+        },
+        {
+          "seedName": "Wildtomate Golden Currant"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "e65d72ca-5835-40f7-aab6-a0540560c298",
+      "name": "Beet 2",
+      "rows": [
+        {
+          "seedName": "Lauch"
+        },
+        {
+          "seedName": "Gurke"
+        },
+        {
+          "seedName": "Kohlrabi 'Azur Star'"
+        }
+      ],
+      "images": [
+        "/images/image1.webp"
+      ]
+    },
+    {
+      "id": "99170ee6-f2bb-43b1-a76a-9840fd016ede",
+      "name": "Beet 3",
+      "rows": [
+        {
+          "seedName": "Spitzkohl Berns"
+        },
+        {
+          "seedName": "Tomate Heart of Gold"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "5bca826e-2ebd-4d04-8cb4-a3ae3ab0b5d9",
+      "name": "Beet 4",
+      "rows": [
+        {
+          "seedName": "Kartoffeln"
+        },
+        {
+          "seedName": "Kümmel"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "ab0adc09-955e-4138-aa65-9aef5214a79e",
+      "name": "Beet 5",
+      "rows": [
+        {
+          "seedName": "Knollenfenchel 'Fenno'"
+        },
+        {
+          "seedName": "Möhre Dolciva"
+        }
+      ],
+      "images": [
+        "/images/image25.webp"
+      ]
+    },
+    {
+      "id": "cc69cbfd-5c3d-4b3f-abda-7a33edf3360e",
+      "name": "Beet 6",
+      "rows": [
+        {
+          "seedName": "Rote Bete (Dehner)"
+        },
+        {
+          "seedName": "Sonnenblume"
+        },
+        {
+          "seedName": "Spitzkohl Berns"
+        },
+        {
+          "seedName": "Sellerie Monarch"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "5495f77d-4f21-4a82-ac7e-afa9b45beedd",
+      "name": "Beet 7",
+      "rows": [
+        {
+          "seedName": "Stangenbohne Brunhilde"
+        },
+        {
+          "seedName": "Kamille"
+        },
+        {
+          "seedName": "Kohlrabi Blaro"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "47d3ec10-5415-449c-884e-60e3f6d862dd",
+      "name": "Beet 8",
+      "rows": [
+        {
+          "seedName": "Karotten (Dehner)"
+        },
+        {
+          "seedName": "Wirsing Dunkelgrüner Putjes"
+        }
+      ],
+      "images": [
+        "/images/image32.webp"
+      ]
+    },
+    {
+      "id": "69d96e8b-11b1-4020-adbc-5dedce15d59b",
+      "name": "Beet 9",
+      "rows": [
+        {
+          "seedName": "Dicke Bohne 'Ratio'"
+        },
+        {
+          "seedName": "Artischocke 'Green Globe'"
+        },
+        {
+          "seedName": "Wirsing Winterfürst 2"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "c3071a2d-1f15-47bc-96c3-bf5763393bc3",
+      "name": "Beet 10",
+      "rows": [
+        {
+          "seedName": "Grünkohl 'Lerchenzungen'"
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "fc384fbf-ef92-4f93-9db0-01ea9f629538",
+      "name": "Beet 11",
+      "rows": [
+        {
+          "seedName": "Bunter Mangold"
+        },
+        {
+          "seedName": "Kohlrabi 'Azur Star'"
+        }
+      ],
+      "images": [
+        "/images/image31.webp"
+      ]
+    },
+    {
+      "id": "e3e7d29c-743c-4218-b53a-92af8adee51e",
+      "name": "Beet 12",
+      "rows": [
+        {
+          "seedName": "Rosenkohl (Dehner)"
+        },
+        {
+          "seedName": "Zuckererbse 'Ambrosia'"
+        },
+        {
+          "seedName": "Melone"
+        },
+        {
+          "seedName": "Kohlrabi Blaro"
+        }
+      ],
+      "images": [
+        "/images/image19.webp"
+      ]
+    },
+    {
+      "id": "597ce3e8-4c8c-4273-9930-a4aeddd5373d",
+      "name": "Beet 13",
+      "rows": [
+        {
+          "seedName": "Artischocke 'Green Globe'"
+        },
+        {
+          "seedName": "Kartoffeln"
+        }
+      ],
+      "images": [
+        "/images/image24.webp"
+      ]
+    },
+    {
+      "id": "262d8d4b-5469-463d-9a7e-559a0e563009",
+      "name": "Gewächshaus",
+      "rows": [
+        {
+          "seedName": "Tomate Marmorossa"
+        },
+        {
+          "seedName": "Paprika"
+        },
+        {
+          "seedName": "Aubergine"
+        }
+      ],
+      "images": [
+        "/images/image3.webp"
+      ]
+    }
+  ],
+  "2027": [
+    {
+      "id": "1930135a-7084-4223-9c0a-40f450aef723",
+      "name": "Beet 1",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "e65d72ca-5835-40f7-aab6-a0540560c298",
+      "name": "Beet 2",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "99170ee6-f2bb-43b1-a76a-9840fd016ede",
+      "name": "Beet 3",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "5bca826e-2ebd-4d04-8cb4-a3ae3ab0b5d9",
+      "name": "Beet 4",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "ab0adc09-955e-4138-aa65-9aef5214a79e",
+      "name": "Beet 5",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "cc69cbfd-5c3d-4b3f-abda-7a33edf3360e",
+      "name": "Beet 6",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "5495f77d-4f21-4a82-ac7e-afa9b45beedd",
+      "name": "Beet 7",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "47d3ec10-5415-449c-884e-60e3f6d862dd",
+      "name": "Beet 8",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "69d96e8b-11b1-4020-adbc-5dedce15d59b",
+      "name": "Beet 9",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "c3071a2d-1f15-47bc-96c3-bf5763393bc3",
+      "name": "Beet 10",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "fc384fbf-ef92-4f93-9db0-01ea9f629538",
+      "name": "Beet 11",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "e3e7d29c-743c-4218-b53a-92af8adee51e",
+      "name": "Beet 12",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "597ce3e8-4c8c-4273-9930-a4aeddd5373d",
+      "name": "Beet 13",
+      "rows": [],
+      "images": []
+    },
+    {
+      "id": "262d8d4b-5469-463d-9a7e-559a0e563009",
+      "name": "Gewächshaus",
+      "rows": [],
+      "images": []
+    }
+  ]
+}

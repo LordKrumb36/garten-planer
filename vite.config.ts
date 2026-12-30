@@ -65,16 +65,16 @@ const saveSeedPlugin = () => ({
               writeSeedFile(filename, [seed]);
             }
 
-            // Keep the published bed plan in step with a renamed variety
+            // Keep the published bed plans of all seasons in step with a renamed variety
             if (oldName && oldName !== seed.name && fs.existsSync(BEDS_FILE)) {
-              const beds = JSON.parse(fs.readFileSync(BEDS_FILE, 'utf8'));
+              const seasons = JSON.parse(fs.readFileSync(BEDS_FILE, 'utf8'));
               let changed = false;
-              for (const bed of beds) {
+              for (const bed of Object.values(seasons).flat()) {
                 for (const row of bed.rows) {
                   if (row.seedName === oldName) { row.seedName = seed.name; changed = true; }
                 }
               }
-              if (changed) fs.writeFileSync(BEDS_FILE, JSON.stringify(beds, null, 2));
+              if (changed) fs.writeFileSync(BEDS_FILE, JSON.stringify(seasons, null, 2) + '\n');
             }
             
             res.statusCode = 200;
@@ -116,8 +116,8 @@ const saveSeedPlugin = () => ({
         req.on('data', chunk => { body += chunk; });
         req.on('end', () => {
           try {
-            const { beds } = JSON.parse(body);
-            fs.writeFileSync(BEDS_FILE, JSON.stringify(beds, null, 2));
+            const { seasons } = JSON.parse(body); // { "2026": Bed[], "2027": Bed[], ... }
+            fs.writeFileSync(BEDS_FILE, JSON.stringify(seasons, null, 2) + '\n');
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({ success: true }));
