@@ -9,6 +9,8 @@ export interface Bed {
   name: string;
   rows: Row[];
   images?: string[];
+  /** Small cropped preview (public/covers/); without it the newest photo is shown */
+  cover?: string;
 }
 
 /** Bed plans by year. Beds keep their id across seasons, so crop rotation can compare them. */
@@ -54,7 +56,19 @@ export const mapSeasons = (seasons: Seasons, fn: (beds: Bed[]) => Bed[]): Season
 
 /** Same beds for a new year, without plants and photos. */
 export const emptySeasonFrom = (beds: Bed[]): Bed[] =>
-  beds.map(b => ({ ...b, rows: [], images: [] }));
+  beds.map(({ id, name }) => ({ id, name, rows: [], images: [] }));
+
+/** Preview for a bed: this season's photos, otherwise those of the latest earlier season. */
+export function findBedPreview(seasons: Seasons, season: string, bedId: string) {
+  const years = Object.keys(seasons).filter(year => year <= season).sort().reverse();
+  for (const year of years) {
+    const bed = seasons[year].find(b => b.id === bedId);
+    if (bed?.images?.length) {
+      return { year, bed, url: bed.cover ?? bed.images[bed.images.length - 1] };
+    }
+  }
+  return null;
+}
 
 /** Current year; from November on the coming one, because that is what gets planned then. */
 export function defaultSeason(years: string[], today = new Date()): string {

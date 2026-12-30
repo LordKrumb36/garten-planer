@@ -9,7 +9,7 @@ import staticBedsData from './beds_data.json';
 import documentationData from './documentation_data.json';
 import { evaluateCompanion } from './utils/companion';
 import {
-  Bed, Seasons, applyLocalRenames, bedsEqual, defaultSeason, emptySeasonFrom, forgetSeason,
+  Bed, Seasons, applyLocalRenames, bedsEqual, defaultSeason, emptySeasonFrom, findBedPreview, forgetSeason,
   loadSeasons, mapSeasons, normalizeBeds, persistSeasons, renameSeedInBeds
 } from './utils/beds';
 import { findRotationConflict } from './utils/rotation';
@@ -66,6 +66,8 @@ function App() {
 
   const [selectedSeed, setSelectedSeed] = useState<SeedData | null>(null);
   const [selectedBedForGallery, setSelectedBedForGallery] = useState<Bed | null>(null);
+  // Set while looking at photos of an earlier season; editing always applies to the selected one
+  const [galleryPastYear, setGalleryPastYear] = useState<string | null>(null);
   const [availableAssets, setAvailableAssets] = useState<string[]>([]);
   const [isAssetSelectorOpen, setIsAssetSelectorOpen] = useState(false);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
@@ -340,6 +342,11 @@ function App() {
 
   const handleRemoveRow = (bedId: string, rowIndex: number) => {
     setBeds(beds.map(b => b.id === bedId ? { ...b, rows: b.rows.filter((_, i) => i !== rowIndex) } : b));
+  };
+
+  const openGallery = (bed: Bed, year = season) => {
+    setGalleryPastYear(year === season ? null : year);
+    setSelectedBedForGallery(bed);
   };
 
   const handleAddImageToBed = (bedId: string) => {
@@ -811,11 +818,23 @@ function App() {
                   const lastYearPlants = Array.from(new Set(
                     (seasons[lastYear]?.find(b => b.id === bed.id)?.rows ?? []).map(r => r.seedName)
                   ));
+                  const preview = findBedPreview(seasons, season, bed.id);
                   const isRotationOk = (seed: SeedData) => !findRotationConflict(seasons, season, bed.id, seed.name);
                   const fittingSeeds = allSeeds.filter(isRotationOk);
                   const conflictingSeeds = allSeeds.filter(s => !isRotationOk(s));
                   return (
                     <div key={bed.id} className="bed-card">
+                      {preview && (
+                        <button
+                          className="bed-preview"
+                          onClick={() => openGallery(preview.bed, preview.year)}
+                          title={`Fotos ${preview.year} ansehen`}
+                          aria-label={`${bed.name}: Fotos ${preview.year} ansehen`}
+                        >
+                          <img src={preview.url} alt="" loading="lazy" />
+                          {preview.year !== season && <span className="bed-preview-year">{preview.year}</span>}
+                        </button>
+                      )}
                       <div className="bed-header">
                         <div className="bed-header-left">
                           <div className="bed-move-actions">
@@ -845,7 +864,7 @@ function App() {
                           />
                           <button
                             className={`gallery-trigger-btn ${(bed.images && bed.images.length > 0) ? 'has-images' : ''}`}
-                            onClick={() => setSelectedBedForGallery(bed)}
+                            onClick={() => openGallery(bed)}
                             title="Galerie öffnen"
                           >
                             <Camera size={16} />
@@ -1175,8 +1194,8 @@ function App() {
           <div className="modal-content gallery-modal" onClick={e => e.stopPropagation()}>
             <button className="close-btn" onClick={() => setSelectedBedForGallery(null)}><X /></button>
             <div className="gallery-header">
-              <h2>Entwicklung: {selectedBedForGallery.name}</h2>
-              <div className="gallery-actions">
+              <h2>Entwicklung{galleryPastYear && ` ${galleryPastYear}`}: {selectedBedForGallery.name}</h2>
+              {!galleryPastYear && <div className="gallery-actions">
                 {isDev && (
                   <button
                     className="add-image-btn secondary"
@@ -1191,7 +1210,7 @@ function App() {
                 >
                   <Camera size={18} /> URL hinzufügen
                 </button>
-              </div>
+              </div>}
             </div>
 
             <div className="gallery-grid">
@@ -1215,12 +1234,14 @@ function App() {
                         onError={() => handleImageError(url)}
                       />
                     )}
-                    <button
-                      className="delete-image-btn"
-                      onClick={() => handleRemoveImageFromBed(selectedBedForGallery.id, url)}
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    {!galleryPastYear && (
+                      <button
+                        className="delete-image-btn"
+                        onClick={() => handleRemoveImageFromBed(selectedBedForGallery.id, url)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
                   </div>
                 ))
               )}
