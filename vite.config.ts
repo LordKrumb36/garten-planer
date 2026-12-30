@@ -7,6 +7,36 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
+const SEEDS_DIR = path.resolve(__dirname, 'src/seeds')
+const BEDS_FILE = path.resolve(__dirname, 'src/beds_data.json')
+
+const readSeedFile = (file) => {
+  const data = JSON.parse(fs.readFileSync(path.join(SEEDS_DIR, file), 'utf8'))
+  return Array.isArray(data) ? data : [data]
+}
+const writeSeedFile = (file, seeds) =>
+  fs.writeFileSync(path.join(SEEDS_DIR, file), JSON.stringify(seeds, null, 2))
+
+// Look a variety up by its name, not by a guessed filename: files may hold several
+// varieties (initial_seeds.json) or be named differently
+const findSeed = (name) => {
+  for (const file of fs.readdirSync(SEEDS_DIR).filter(f => f.endsWith('.json'))) {
+    const seeds = readSeedFile(file)
+    const index = seeds.findIndex(s => s.name === name)
+    if (index !== -1) return { file, seeds, index }
+  }
+  return null
+}
+
+const newSeedFilename = (name) => {
+  const base = name.toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'sorte'
+  let file = `${base}.json`
+  for (let i = 2; fs.existsSync(path.join(SEEDS_DIR, file)); i++) file = `${base}_${i}.json`
+  return file
+}
+
 // Custom plugin to save seed JSON to filesystem
 const saveSeedPlugin = () => ({
   name: 'save-seed-plugin',
@@ -20,18 +50,32 @@ const saveSeedPlugin = () => ({
             const data = JSON.parse(body);
             const { seed, oldName } = data; // Expecting { seed, oldName? }
             
-            // Sanitize filename
-            const filename = seed.name.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.json';
-            const filePath = path.resolve(__dirname, 'src/seeds', filename);
-            
-            // If renaming, delete old file
-            if (oldName && oldName !== seed.name) {
-              const oldFilename = oldName.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.json';
-              const oldPath = path.resolve(__dirname, 'src/seeds', oldFilename);
-              if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            if (oldName !== seed.name && findSeed(seed.name)) {
+              res.statusCode = 409;
+              res.end(JSON.stringify({ error: `"${seed.name}" gibt es schon.` }));
+              return;
             }
-            
-            fs.writeFileSync(filePath, JSON.stringify(Array.isArray(seed) ? seed : [seed], null, 2));
+
+            const existing = oldName ? findSeed(oldName) : null;
+            const filename = existing ? existing.file : newSeedFilename(seed.name);
+            if (existing) {
+              existing.seeds[existing.index] = seed;
+              writeSeedFile(filename, existing.seeds);
+            } else {
+              writeSeedFile(filename, [seed]);
+            }
+
+            // Keep the published bed plan in step with a renamed variety
+            if (oldName && oldName !== seed.name && fs.existsSync(BEDS_FILE)) {
+              const beds = JSON.parse(fs.readFileSync(BEDS_FILE, 'utf8'));
+              let changed = false;
+              for (const bed of beds) {
+                for (const row of bed.rows) {
+                  if (row.seedName === oldName) { row.seedName = seed.name; changed = true; }
+                }
+              }
+              if (changed) fs.writeFileSync(BEDS_FILE, JSON.stringify(beds, null, 2));
+            }
             
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/json');
@@ -47,16 +91,20 @@ const saveSeedPlugin = () => ({
         req.on('end', () => {
           try {
             const { name } = JSON.parse(body);
-            const filename = name.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.json';
-            const filePath = path.resolve(__dirname, 'src/seeds', filename);
-            
-            if (fs.existsSync(filePath)) {
-              fs.unlinkSync(filePath);
+            const existing = findSeed(name);
+
+            if (existing) {
+              const rest = existing.seeds.filter((_, i) => i !== existing.index);
+              if (rest.length > 0) {
+                writeSeedFile(existing.file, rest);
+              } else {
+                fs.unlinkSync(path.join(SEEDS_DIR, existing.file));
+              }
               res.statusCode = 200;
               res.end(JSON.stringify({ success: true }));
             } else {
               res.statusCode = 404;
-              res.end(JSON.stringify({ error: 'Seed file not found' }));
+              res.end(JSON.stringify({ error: 'Sorte nicht gefunden' }));
             }
           } catch (err) {
             res.statusCode = 500;
@@ -69,8 +117,7 @@ const saveSeedPlugin = () => ({
         req.on('end', () => {
           try {
             const { beds } = JSON.parse(body);
-            const filePath = path.resolve(__dirname, 'src/beds_data.json');
-            fs.writeFileSync(filePath, JSON.stringify(beds, null, 2));
+            fs.writeFileSync(BEDS_FILE, JSON.stringify(beds, null, 2));
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({ success: true }));

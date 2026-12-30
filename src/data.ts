@@ -9,6 +9,8 @@ export interface SeedData {
   nutrientConsumption?: 'Starkzehrer' | 'Mittelzehrer' | 'Schwachzehrer';
   goodNeighbors?: string[];
   badNeighbors?: string[];
+  /** Local rename only: name of the built-in variety this entry stands in for */
+  replaces?: string;
 }
 
 // Vite magic: Load all JSON files in src/seeds/

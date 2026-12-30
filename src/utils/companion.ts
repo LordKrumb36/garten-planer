@@ -115,12 +115,24 @@ const PLANT_GROUP_RULES: Array<{ group: string; keywords: string[] }> = [
   },
   {
     group: 'knoblauch',
-    keywords: ['knoblauch']
+    keywords: ['knobl']
   }
 ];
 
+// Compound names that contain another plant's name but are a different plant
+// ("Knoblauch" is not "Lauch", "Salatgurke" is a cucumber, not a salad)
+const COMPOUND_ALIASES: Array<[RegExp, string]> = [
+  [/knoblauch/g, 'knobl'],
+  [/schnittlauch/g, 'schnittl'],
+  [/bärlauch/g, 'bärl'],
+  [/salatgurke/g, 'gurke']
+];
+
 function normalize(str: string): string {
-  return str.toLowerCase().trim();
+  return COMPOUND_ALIASES.reduce(
+    (s, [pattern, alias]) => s.replace(pattern, alias),
+    str.toLowerCase().trim()
+  );
 }
 
 function getPlantGroups(name: string): string[] {

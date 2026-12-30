@@ -8,18 +8,10 @@ import { seedData as staticSeedData, months, SeedData } from './data';
 import staticBedsData from './beds_data.json';
 import documentationData from './documentation_data.json';
 import { evaluateCompanion } from './utils/companion';
+import {
+  Bed, applyLocalRenames, bedsEqual, loadBeds, normalizeBeds, persistBeds, renameSeedInBeds
+} from './utils/beds';
 import './App.css';
-
-interface Row {
-  seedName: string;
-}
-
-interface Bed {
-  id: string;
-  name: string;
-  rows: Row[];
-  images?: string[];
-}
 
 interface DocEntry {
   text: string | null;
@@ -45,16 +37,7 @@ const generateId = () => {
   return Math.random().toString(36).substring(2, 11);
 };
 
-const migrateImagePath = (url: string) =>
-  url.startsWith('/images/image') && url.endsWith('.jpg')
-    ? url.slice(0, -4) + '.webp'
-    : url;
-
-const normalizeBeds = (rawBeds: Bed[]): Bed[] =>
-  rawBeds.map(bed => ({
-    ...bed,
-    images: bed.images ? bed.images.map(migrateImagePath) : []
-  }));
+const publishedBeds = normalizeBeds(staticBedsData as Bed[]);
 
 const monthNamesFull: Record<string, { name: string; desc: string }> = {
   'Jan': { name: 'Januar', desc: 'Zeit für die Planung und erste Vorbereitungen.' },
@@ -100,45 +83,15 @@ function App() {
   const [activeTab, setActiveTab] = useState<'planer' | 'doku'>('planer');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  const [beds, setBeds] = useState<Bed[]>(() => {
-    try {
-      // Priority 1: User's persisted local edits (so changes survive reloads)
-      const savedBeds = localStorage.getItem('garden-beds-v2');
-      if (savedBeds) {
-        const parsed = JSON.parse(savedBeds);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return normalizeBeds(parsed);
-        }
-      }
-
-      // Priority 2: Bundled beds data (from GitHub / cloud)
-      if (staticBedsData && Array.isArray(staticBedsData) && staticBedsData.length > 0) {
-        return normalizeBeds(staticBedsData as Bed[]);
-      }
-
-      // Migration from v1 (string[][])
-      const v1Beds = localStorage.getItem('garden-beds');
-      if (v1Beds) {
-        const parsed = JSON.parse(v1Beds);
-        if (Array.isArray(parsed)) {
-          return parsed.map((seeds: string[], i: number) => ({
-            id: generateId(),
-            name: `Beet ${i + 1}`,
-            rows: Array.isArray(seeds) ? seeds.map(s => ({ seedName: s })) : []
-          }));
-        }
-      }
-
-      return [{ id: generateId(), name: 'Hauptbeet', rows: [] }];
-    } catch (e) {
-      console.error("Failed to load beds:", e);
-      return [{ id: generateId(), name: 'Hauptbeet', rows: [] }];
-    }
-  });
+  const publishedLocal = useMemo(() => applyLocalRenames(publishedBeds, customSeeds), [customSeeds]);
+  const [initialBeds] = useState(() => loadBeds(publishedBeds, publishedLocal));
+  const [beds, setBeds] = useState<Bed[]>(initialBeds.beds);
+  // True while local edits are based on an older published plan and the user has not decided yet
+  const [planOutdated, setPlanOutdated] = useState(initialBeds.outdated);
 
   useEffect(() => {
-    localStorage.setItem('garden-beds-v2', JSON.stringify(beds));
-  }, [beds]);
+    persistBeds(beds, publishedBeds, publishedLocal, planOutdated);
+  }, [beds, publishedLocal, planOutdated]);
 
   useEffect(() => {
     localStorage.setItem('garden-custom-seeds-v1', JSON.stringify(customSeeds));
@@ -151,7 +104,10 @@ function App() {
   // Combined, deduplicated, alphabetically sorted seeds list
   const allSeeds = useMemo(() => {
     const byName = new Map<string, SeedData>();
-    for (const s of staticSeedData) byName.set(s.name, s);
+    const replaced = new Set(customSeeds.map(s => s.replaces).filter(Boolean));
+    for (const s of staticSeedData) {
+      if (!replaced.has(s.name)) byName.set(s.name, s);
+    }
     for (const s of customSeeds) byName.set(s.name, s);
     return Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   }, [customSeeds]);
@@ -170,9 +126,7 @@ function App() {
     return set;
   }, [beds]);
 
-  const hasLocalBedChanges = useMemo(() => {
-    return JSON.stringify(beds) !== JSON.stringify(normalizeBeds(staticBedsData as Bed[]));
-  }, [beds]);
+  const hasLocalBedChanges = useMemo(() => !bedsEqual(beds, publishedLocal), [beds, publishedLocal]);
 
   const filteredSeeds = useMemo(() => {
     const query = searchTerm.toLowerCase().trim();
@@ -309,9 +263,8 @@ function App() {
 
   const handleResetBedsToDefault = () => {
     if (!window.confirm('Lokale Beet-Änderungen verwerfen und den gespeicherten Stand aus GitHub laden?')) return;
-    const defaults = normalizeBeds(staticBedsData as Bed[]);
-    setBeds(defaults);
-    localStorage.setItem('garden-beds-v2', JSON.stringify(defaults));
+    setBeds(publishedLocal);
+    setPlanOutdated(false);
   };
 
   const handleAddBed = () => {
@@ -415,12 +368,21 @@ function App() {
       if (val) newSeed.calendar[m] = val;
     });
 
+    const oldName = seedToEdit?.name;
+    const isRename = Boolean(oldName && oldName !== newSeed.name);
+    if (newSeed.name !== oldName && seedMap.has(newSeed.name)) {
+      alert(`"${newSeed.name}" gibt es schon. Bitte einen anderen Namen wählen.`);
+      return;
+    }
+
     if (!isDev) {
       // Online (Vercel): persist cleanly in browser localStorage
-      setCustomSeeds(prev => {
-        const filtered = prev.filter(s => s.name !== (seedToEdit?.name || newSeed.name));
-        return [...filtered, newSeed];
-      });
+      const replaces = seedToEdit?.replaces
+        ?? (isRename && staticSeedData.some(s => s.name === oldName) ? oldName : undefined);
+      if (replaces && replaces !== newSeed.name) newSeed.replaces = replaces;
+
+      setCustomSeeds(prev => [...prev.filter(s => s.name !== (oldName || newSeed.name)), newSeed]);
+      if (isRename) setBeds(prev => renameSeedInBeds(prev, oldName!, newSeed.name));
       setIsAddModalOpen(false);
       setSeedToEdit(null);
       return;
@@ -432,11 +394,21 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           seed: newSeed,
-          oldName: seedToEdit ? seedToEdit.name : undefined
+          oldName
         }),
       });
 
       if (response.ok) {
+        if (isRename) {
+          // The server renamed the variety in src/beds_data.json too; keep local edits in step
+          const renamedPublished = renameSeedInBeds(publishedBeds, oldName!, newSeed.name);
+          persistBeds(
+            renameSeedInBeds(beds, oldName!, newSeed.name),
+            renamedPublished,
+            renameSeedInBeds(publishedLocal, oldName!, newSeed.name),
+            planOutdated
+          );
+        }
         setIsAddModalOpen(false);
         setSeedToEdit(null);
         window.location.reload();
@@ -454,8 +426,10 @@ function App() {
     if (!window.confirm(`Möchtest du "${name}" wirklich löschen?`)) return;
 
     if (!isDev) {
-      const isCustom = customSeeds.some(s => s.name === name);
-      if (isCustom) {
+      const custom = customSeeds.find(s => s.name === name);
+      if (custom) {
+        // Undo a local rename: the built-in variety comes back, also in the beds
+        if (custom.replaces) setBeds(prev => renameSeedInBeds(prev, name, custom.replaces!));
         setCustomSeeds(prev => prev.filter(s => s.name !== name));
         setSelectedSeed(null);
       } else {
@@ -474,9 +448,13 @@ function App() {
       if (response.ok) {
         setSelectedSeed(null);
         window.location.reload();
+      } else {
+        const errorData = await response.json().catch(() => null);
+        alert(`Löschen fehlgeschlagen: ${errorData?.error || response.statusText}`);
       }
     } catch (err) {
       console.error(err);
+      alert('Ein Netzwerkfehler ist aufgetreten.');
     }
   };
 
@@ -488,6 +466,10 @@ function App() {
     } catch {
       setIsSyncing(false);
     }
+  };
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const scrollToTimelineDate = (date: string) => {
@@ -559,6 +541,27 @@ function App() {
       <main className="main-content">
         {activeTab === 'planer' ? (
           <>
+            <nav className="section-jump-bar" aria-label="Bereiche">
+              <button onClick={() => scrollToSection('section-spotlight')}>Jetzt</button>
+              <button onClick={() => scrollToSection('section-calendar')}>Kalender</button>
+              <button onClick={() => scrollToSection('section-beds')}>Beete</button>
+            </nav>
+
+            {planOutdated && (
+              <div className="plan-notice" role="status">
+                <p>
+                  <strong>Der veröffentlichte Beetplan weicht von deinem ab.</strong> In diesem Browser
+                  ist noch ein eigener Stand gespeichert. Welchen möchtest du verwenden?
+                </p>
+                <div className="plan-notice-actions">
+                  <button className="primary" onClick={() => { setBeds(publishedLocal); setPlanOutdated(false); }}>
+                    Veröffentlichten Plan laden
+                  </button>
+                  <button onClick={() => setPlanOutdated(false)}>Meinen Stand behalten</button>
+                </div>
+              </div>
+            )}
+
             <section className="dashboard-hero">
               <div className="hero-text">
                 <h2>Willkommen zurück, Gärtner!</h2>
@@ -586,7 +589,7 @@ function App() {
               </div>
             </section>
 
-            <section className="spotlight">
+            <section className="spotlight" id="section-spotlight">
               <div className="section-header">
                 <h3>🌱 Was du jetzt tun kannst ({monthNamesFull[currentMonth]?.name || currentMonth})</h3>
                 <button
@@ -642,7 +645,7 @@ function App() {
               </div>
             </section>
 
-            <section className="calendar-section">
+            <section className="calendar-section" id="section-calendar">
               <div className="section-header">
                 <h3>📅 Anbaukalender <span className="count-subtitle">({filteredSeeds.length} von {allSeeds.length} Sorten)</span></h3>
                 <div className="calendar-legend">
@@ -735,7 +738,7 @@ function App() {
               </div>
             </section>
 
-            <section className="beds-section">
+            <section className="beds-section" id="section-beds">
               <div className="section-header">
                 <h3>🧺 Meine Beete</h3>
                 <div className="beds-header-actions">

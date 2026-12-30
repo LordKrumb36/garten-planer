@@ -24,6 +24,7 @@ garten-planer/
 │   │   ├── zucchini.json
 │   │   └── ...
 │   ├── utils/
+│   │   ├── beds.ts                    # Laden/Speichern der Beete, Abgleich mit dem veröffentlichten Plan, Umbenennungen
 │   │   └── companion.ts               # Pflanzenfamilien- & Synonym-basierte Mischkultur-Prüfung
 │   ├── App.css                        # Styling (Garten-Farbpalette, Filter, 3-Spalten-Spotlight, Timeline, Lightbox)
 │   ├── App.tsx                        # Hauptkomponente (State-Management, Filter, UI-Rendering, Modals)
@@ -59,9 +60,11 @@ graph TD
 ### A. Planungs-, Filter- & Mischkultur-Workflow
 * **Ziel:** Zusammenstellung von Beeten mit optimalen Pflanzenkombinationen zur Ertragssteigerung und Schädlingsabwehr.
 * **Mischkultur-Logik (`src/utils/companion.ts`):** Für jede Reihe in einem Beet werden alle Nachbarschaften über Pflanzenfamilien und Synonyme ausgewertet (z. B. `Kohlarten` ↔ Spitzkohl/Wirsing/Rotkohl/Brokkoli/Kohlrabi/Pak Choi, `Möhren` ↔ Karotten, `Lauch` ↔ Porree, `Bohnen` ↔ Busch-/Stangen-/Dicke-/Feuerbohne/Edamame).
+  * Zusammengesetzte Namen, die eine andere Pflanze enthalten, stehen in `COMPOUND_ALIASES` (`Knoblauch`/`Schnittlauch`/`Bärlauch` ≠ `Lauch`, `Salatgurke` ≠ `Salat`).
   * `goodNeighbors` färben den Hintergrund grün ein und listen alle guten Partner im Tooltip.
   * `badNeighbors` lösen eine rote Warnung mit allen Konflikten (und ggf. guten Partnern) aus.
 * **Übersicht & Filter:**
+  * Am Handy (bis 768 px) springt eine mitlaufende Leiste direkt zu **Jetzt**, **Kalender** und **Beete**.
   * Das **Monats-Spotlight** zeigt 3 Karten (**Voranzucht**, **Aussaat/Pflanzung**, **Ernte**) mit Umschalter **„Nur meine Beete“**.
   * Der **Anbaukalender** ist alphabetisch sortiert und filterbar nach **Kategorie** (`Gemüse`, `Kräuter`, `Salat`, `Blumen`), **Zehrer-Klasse** (`Stark-/Mittel-/Schwachzehrer`), Suche (Name/Herkunft) und **„In meinen Beeten“**.
   * Beetnamen (inkl. **Gewächshaus**) sind direkt inline editierbar; ein Klick auf eine Beet-Reihe öffnet direkt das Pflanzen-Detail-Modal.
@@ -74,9 +77,10 @@ graph TD
 ### C. Sicherungs- & Deployment-Workflow
 * **Ziel:** Zuverlässige lokale Persistenz im Browser und sauberes Deployment auf Vercel.
 * **Ablauf:**
-  1. Änderungen an Beeten im UI werden direkt im `localStorage` (`garden-beds-v2`) gesichert und überstehen Seiten-Reloads; über **Zurücksetzen** lässt sich jederzeit der GitHub-Stand (`src/beds_data.json`) wiederherstellen.
-  2. Im lokalen Entwicklungsmodus (`npm run dev`) stehen zusätzlich **Planung sichern** (schreibt `src/beds_data.json`), **Synchronisieren** und **Asset wählen** zur Verfügung. Auf der Live-App (Vercel) werden diese Dev-only-Buttons automatisch ausgeblendet; neu angelegtes Saatgut wird online im `localStorage` (`garden-custom-seeds-v1`) gespeichert.
-  3. Nach lokalen Datei-Updates löst `git push` den automatischen Vercel-Build aus.
+  1. Nur echte Änderungen an Beeten werden im `localStorage` (`garden-beds-v2`) gesichert, zusammen mit dem Plan, auf dem sie beruhen (`garden-beds-v2-base`). Ohne eigene Änderungen folgt jeder Browser automatisch dem veröffentlichten `src/beds_data.json`. Hat sich der veröffentlichte Plan seit den eigenen Änderungen geändert, fragt ein Hinweis, welcher Stand gelten soll; über **Zurücksetzen** lässt sich jederzeit der GitHub-Stand (`src/beds_data.json`) wiederherstellen.
+  2. Im lokalen Entwicklungsmodus (`npm run dev`) stehen zusätzlich **Planung sichern** (schreibt `src/beds_data.json`), **Synchronisieren** und **Asset wählen** zur Verfügung. Auf der Live-App (Vercel) werden diese Dev-only-Buttons automatisch ausgeblendet; neu angelegtes Saatgut wird online im `localStorage` (`garden-custom-seeds-v1`) gespeichert. Wird eine Sorte umbenannt, ziehen die Beete mit; online merkt sich `replaces` die ersetzte Original-Sorte.
+  3. Die Dev-API findet Sorten über ihren Namen statt über den Dateinamen (auch in `initial_seeds.json`), passt beim Umbenennen `src/beds_data.json` an und lehnt doppelte Namen ab.
+  4. Nach lokalen Datei-Updates löst `git push` den automatischen Vercel-Build aus.
 
 ### D. KI-Recherche- & Saatgut-Workflow
 * **Ziel:** Pflege eines vollständigen, dublettenfreien Saatgut-Katalogs (inkl. direkter Übernahme neuer Bingenheimer-Bestellungen).
