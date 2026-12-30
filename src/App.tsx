@@ -9,7 +9,7 @@ import staticBedsData from './beds_data.json';
 import documentationData from './documentation_data.json';
 import { evaluateCompanion } from './utils/companion';
 import {
-  Bed, Seasons, applyLocalRenames, bedsEqual, defaultSeason, emptySeasonFrom, findBedPreview, forgetSeason,
+  Bed, Seasons, applyLocalRenames, bedsEqual, defaultSeason, emptySeasonFrom, findBedPreview, findOverview, forgetSeason,
   loadSeasons, mapSeasons, normalizeBeds, persistSeasons, renameSeedInBeds
 } from './utils/beds';
 import { findRotationConflict } from './utils/rotation';
@@ -86,6 +86,8 @@ function App() {
 
   const [activeTab, setActiveTab] = useState<'planer' | 'doku'>('planer');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  // Opened from the overview strip: arrows step through those photos only
+  const [lightboxFromOverview, setLightboxFromOverview] = useState(false);
 
   const publishedLocal = useMemo(
     () => mapSeasons(publishedSeasons, b => applyLocalRenames(b, customSeeds)),
@@ -226,32 +228,42 @@ function App() {
     );
   }, [filteredTimeline]);
 
+  const overview = useMemo(() => findOverview(seasons, season), [seasons, season]);
+  const overviewDate = (documentationData as DocSection[]).find(section =>
+    section.entries.some(entry => entry.images.includes(overview[0]?.photo))
+  )?.formattedDate;
+  const lightboxImages = lightboxFromOverview ? overview.map(o => o.photo) : allTimelineImages;
+  const closeLightbox = useCallback(() => {
+    setLightboxImage(null);
+    setLightboxFromOverview(false);
+  }, []);
+
   const handlePrevImage = useCallback(() => {
-    if (!lightboxImage || allTimelineImages.length === 0) return;
-    const currentIndex = allTimelineImages.indexOf(lightboxImage);
+    if (!lightboxImage || lightboxImages.length === 0) return;
+    const currentIndex = lightboxImages.indexOf(lightboxImage);
     if (currentIndex > 0) {
-      setLightboxImage(allTimelineImages[currentIndex - 1]);
+      setLightboxImage(lightboxImages[currentIndex - 1]);
     } else {
-      setLightboxImage(allTimelineImages[allTimelineImages.length - 1]);
+      setLightboxImage(lightboxImages[lightboxImages.length - 1]);
     }
-  }, [lightboxImage, allTimelineImages]);
+  }, [lightboxImage, lightboxImages]);
 
   const handleNextImage = useCallback(() => {
-    if (!lightboxImage || allTimelineImages.length === 0) return;
-    const currentIndex = allTimelineImages.indexOf(lightboxImage);
-    if (currentIndex < allTimelineImages.length - 1) {
-      setLightboxImage(allTimelineImages[currentIndex + 1]);
+    if (!lightboxImage || lightboxImages.length === 0) return;
+    const currentIndex = lightboxImages.indexOf(lightboxImage);
+    if (currentIndex < lightboxImages.length - 1) {
+      setLightboxImage(lightboxImages[currentIndex + 1]);
     } else {
-      setLightboxImage(allTimelineImages[0]);
+      setLightboxImage(lightboxImages[0]);
     }
-  }, [lightboxImage, allTimelineImages]);
+  }, [lightboxImage, lightboxImages]);
 
   // Keyboard navigation for Lightbox & Modals
   useEffect(() => {
     if (!lightboxImage) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setLightboxImage(null);
+        closeLightbox();
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         handlePrevImage();
@@ -262,7 +274,7 @@ function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxImage, handlePrevImage, handleNextImage]);
+  }, [closeLightbox, lightboxImage, handlePrevImage, handleNextImage]);
 
   const handleSaveBedsToCloud = async () => {
     setIsSyncing(true);
@@ -811,6 +823,23 @@ function App() {
                   + {nextSeason}
                 </button>
               </div>
+              {overview.length > 0 && (
+                <div className="garden-overview">
+                  <h4>Gartenüberblick {overviewDate}</h4>
+                  <div className="garden-overview-photos">
+                    {overview.map(({ photo, thumb, label }) => (
+                      <button
+                        key={photo}
+                        onClick={() => { setLightboxFromOverview(true); setLightboxImage(photo); }}
+                        title="Foto vergrößern"
+                      >
+                        <img src={thumb} alt="" loading="lazy" />
+                        <span>{label || 'Garten'}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="beds-grid">
                 {beds.map((bed, index) => {
                   const bedSeedNames = bed.rows.map(r => r.seedName);
@@ -1277,8 +1306,8 @@ function App() {
 
       {/* Lightbox Modal */}
       {lightboxImage && (
-        <div className="lightbox-overlay" onClick={() => setLightboxImage(null)}>
-          <button className="lightbox-close" onClick={() => setLightboxImage(null)} title="Schließen (Esc)">
+        <div className="lightbox-overlay" onClick={closeLightbox}>
+          <button className="lightbox-close" onClick={closeLightbox} title="Schließen (Esc)">
             <X size={32} />
           </button>
 
@@ -1293,7 +1322,10 @@ function App() {
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
             <img src={`/images/${lightboxImage}`} alt="Gartenansicht vergrößert" />
             <div className="lightbox-caption">
-              {lightboxImage} ({allTimelineImages.indexOf(lightboxImage) + 1} von {allTimelineImages.length})
+              {lightboxFromOverview
+                ? `${overview.find(o => o.photo === lightboxImage)?.label || 'Garten'}, ${overviewDate}`
+                : lightboxImage}{' '}
+              ({lightboxImages.indexOf(lightboxImage) + 1} von {lightboxImages.length})
             </div>
           </div>
 

@@ -71,6 +71,7 @@ graph TD
   * Das **Monats-Spotlight** zeigt 3 Karten (**Voranzucht**, **Aussaat/Pflanzung**, **Ernte**) mit Umschalter **„Nur meine Beete“**.
   * Der **Anbaukalender** ist alphabetisch sortiert und filterbar nach **Kategorie** (`Gemüse`, `Kräuter`, `Salat`, `Blumen`), **Zehrer-Klasse** (`Stark-/Mittel-/Schwachzehrer`), Suche (Name/Herkunft) und **„In meinen Beeten“**.
   * Die Beete stehen wie im Garten **untereinander**: Beet 1 oben bis Beet 13, darunter das Gewächshaus. Am PC ist jedes Beet ein breiter Streifen mit den Pflanzen nebeneinander; die Pfeile verschieben ein Beet nach oben oder unten.
+  * Über Beet 1 steht der **Gartenüberblick**: vier Fotos vom 20. Juni 2026 mit den Beeten 1–11 von links nach rechts (`OVERVIEW_PHOTOS` in `src/utils/beds.ts`, kleine Fassungen als `public/covers/ueberblick-*.webp`). Ein Klick vergrößert sie.
   * Jedes Beet zeigt ein **Vorschaubild**: das zugeschnittene Bild aus `public/covers/` (Feld `cover` in `src/beds_data.json`), sonst das neueste Foto. Hat eine Saison noch keine Fotos, erscheint die Vorschau des letzten Jahres mit Jahreszahl. Ein Klick öffnet die Galerie; Fotos früherer Jahre sind dort nur zum Ansehen.
   * Beetnamen (inkl. **Gewächshaus**) sind direkt inline editierbar; ein Klick auf eine Beet-Reihe öffnet direkt das Pflanzen-Detail-Modal.
 

@@ -58,6 +58,26 @@ export const mapSeasons = (seasons: Seasons, fn: (beds: Bed[]) => Bed[]): Season
 export const emptySeasonFrom = (beds: Bed[]): Bed[] =>
   beds.map(({ id, name }) => ({ id, name, rows: [], images: [] }));
 
+/** Wide shots per season, from Beet 1 onwards; small versions: public/covers/ueberblick-<name> */
+const OVERVIEW_PHOTOS: Record<string, string[]> = {
+  '2026': ['image1.webp', 'image25.webp', 'image32.webp', 'image31.webp']
+};
+
+/** Overview photos of this season, otherwise of the latest earlier one, labelled with the beds they show. */
+export function findOverview(seasons: Seasons, season: string) {
+  const year = Object.keys(OVERVIEW_PHOTOS).filter(y => y <= season && seasons[y]).sort().pop();
+  if (!year) return [];
+  return OVERVIEW_PHOTOS[year].map(photo => ({
+    photo,
+    thumb: `/covers/ueberblick-${photo}`,
+    label: seasons[year]
+      .filter(b => b.images?.includes(`/images/${photo}`))
+      .map(b => b.name)
+      .join(', ')
+      .replace(/, Beet /g, ', ')
+  }));
+}
+
 /** Preview for a bed: this season's photos, otherwise those of the latest earlier season. */
 export function findBedPreview(seasons: Seasons, season: string, bedId: string) {
   const years = Object.keys(seasons).filter(year => year <= season).sort().reverse();
